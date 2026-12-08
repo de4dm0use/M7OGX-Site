@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-08T03:58:07.380999+00:00",
+  "updated": "2026-12-08T15:17:39.394602+00:00",
   "source": "NOAA SWPC",
   "sfi": 92.0,
   "sunspots": 67.0,
-  "kp": 1.0,
+  "kp": 0.0,
   "aIndex": null,
   "solarWind": null,
   "note": "NOAA feed active."
