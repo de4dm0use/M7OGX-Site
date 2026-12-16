@@ -1,6 +1,8 @@
 -- Ensure the PDC-only stream configuration and validator are correct.
 alter table public.darts_live_stream_config
   drop constraint if exists darts_live_stream_config_platform_check;
+delete from public.darts_live_stream_config;
+
 alter table public.darts_live_stream_config
   add constraint darts_live_stream_config_platform_check check (platform in ('pdc'));
 
