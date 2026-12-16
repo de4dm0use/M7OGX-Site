@@ -21,7 +21,7 @@ The page requests darts fixtures from Live2Sport's public API. The feed may retu
 Live2Sport API documentation: https://live2sport.com/sports-api.php
 
 ## Supabase setup
-The canonical database schema is in `supabase/migrations/`. The first migration creates the virtual profiles and bets tables; the next creates the redeem-code system. The root-level `supabase-setup.sql` and `supabase-codes-migration.sql` are manual SQL Editor copies for users who prefer dashboard setup.
+The canonical database schema is in `supabase/migrations/`. The migration folder contains the virtual profile/bet schema and the redeem-code system. The migration timestamps preserve the existing remote migration history. The root-level `supabase-setup.sql` and `supabase-codes-migration.sql` are manual SQL Editor copies for users who prefer dashboard setup.
 
 ### Automatic database migrations
 The GitHub Actions workflow `.github/workflows/supabase-migrations.yml` applies new migration files whenever they are pushed to `main`.
