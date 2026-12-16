@@ -509,3 +509,73 @@ footer{
   .stream-launch .btn{width:100%}
   #pdcPlayerFrame{min-height:320px;height:55vh}
 }
+
+
+/* True page tabs: only the selected workspace remains visible */
+[hidden]{display:none!important}
+.app-tabs{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0 0 20px;
+  padding:7px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+  border:1px solid #263b43;
+  border-radius:15px;
+  background:#0c171d;
+}
+.app-tab{
+  flex:1 0 auto;
+  min-height:43px;
+  padding:10px 17px;
+  border:1px solid transparent;
+  border-radius:10px;
+  color:#9eafa8;
+  background:transparent;
+  font:850 11px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:.025em;
+  white-space:nowrap;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.app-tab:hover{color:#eff7ed;background:#182821}
+.app-tab.active{
+  color:#17220f;
+  border-color:#a3dc61;
+  background:linear-gradient(135deg,#c9fa83,#9ddb50);
+  box-shadow:0 5px 15px #8fdb4222;
+}
+.app-tab:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.grid{display:block}
+.grid>main,.grid>aside{display:contents}
+body[data-active-tab="matches"] .grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);
+  align-items:start;
+  gap:20px;
+}
+body[data-active-tab="matches"] #matchCentre{grid-column:1;grid-row:1}
+body[data-active-tab="matches"] #betSlipPanel{grid-column:2;grid-row:1;align-self:start}
+body[data-active-tab="matches"] #socialLive,
+body[data-active-tab="matches"] #historyPanel,
+body[data-active-tab="matches"] #accountPanel,
+body[data-active-tab="matches"] #leaderboardPanel,
+body[data-active-tab="matches"] #redeemPanel{display:none}
+body:not([data-active-tab="matches"]) .grid{display:block}
+body:not([data-active-tab="matches"]) .grid>main,
+body:not([data-active-tab="matches"]) .grid>aside{display:contents}
+body:not([data-active-tab="matches"]) .grid>.panel,
+body:not([data-active-tab="matches"]) #socialLive,
+body:not([data-active-tab="matches"]) #historyPanel,
+body:not([data-active-tab="matches"]) #accountPanel,
+body:not([data-active-tab="matches"]) #leaderboardPanel,
+body:not([data-active-tab="matches"]) #redeemPanel{width:100%;max-width:1120px;margin-left:auto;margin-right:auto}
+@media(max-width:760px){
+  .app-tabs{gap:5px;margin-bottom:14px;padding:5px;border-radius:12px}
+  .app-tab{padding:10px 12px;min-height:41px;font-size:10px}
+  body[data-active-tab="matches"] .grid{grid-template-columns:minmax(0,1fr);gap:0}
+  body[data-active-tab="matches"] #matchCentre{grid-column:1;grid-row:1}
+  body[data-active-tab="matches"] #betSlipPanel{grid-column:1;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){.app-tab{transition:none}}
