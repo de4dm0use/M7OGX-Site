@@ -92,13 +92,112 @@ syncPickSelectionUI()
 }
  function normalizeMatch(m){const score=m.score||{};const liveScore=score.live??score.final??null;const scoreTextValue=liveScore==null?'':scoreText(liveScore);return {...m,_scoreText:scoreTextValue,_finalPair:scorePair(score.final),_status:String(m.status||'unknown').toLowerCase()}}
  async function autoSettleFinishedMatches(matches){if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com')return false;let changed=false;for(const m of matches){if(m._status!=='finished'||!m._finalPair)continue;const id=String(m.id||m.match_id||matchEvent(m));if(autoSettledMatchIds.has(id))continue;const [homeScore,awayScore]=m._finalPair;if(homeScore===awayScore)continue;autoSettledMatchIds.add(id);const winner=homeScore>awayScore?(m.home_team||m.homeTeam):(m.away_team||m.awayTeam);if(!winner)continue;try{const {error}=await sb.rpc('admin_settle_match',{p_event:matchEvent(m),p_result_code:'WIN:'+winner});if(error){const message=String(error.message||error);if(!/not found among pending bets|no pending bets|already settled/i.test(message))autoSettledMatchIds.delete(id);continue}changed=true}catch(e){autoSettledMatchIds.delete(id)}}if(changed){await refreshAccount();await loadLeaderboard()}return changed}
- async function loadDarts(){ $('apiStatus').textContent='Fetching fixtures and live scores…';$('loadDarts').disabled=true;try{const etParts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const etPart=k=>etParts.find(p=>p.type===k)?.value||'';const date=etPart('year')+'-'+etPart('month')+'-'+etPart('day');const url='https://live2sport.com/api/v1/matches?sport=darts&date='+date+'&limit=100';const response=await fetch(url,{method:'GET',headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Feed returned HTTP '+response.status);const payload=await response.json();if(payload.ok===false||payload.error)throw new Error(payload.message||payload.error||'The sports feed reported an error.');const raw=Array.isArray(payload.matches)?payload.matches:Array.isArray(payload.data)?payload.data:Array.isArray(payload)?payload:[];const matches=raw.map(normalizeMatch);allDartsMatches=matches;const live=matches.filter(m=>m._status==='live'),upcoming=matches.filter(m=>['prematch','scheduled','upcoming'].includes(m._status)),finished=matches.filter(m=>m._status==='finished');renderMatchBrowser();const settled=await autoSettleFinishedMatches(matches);$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(settled?' · Finished-match bets auto-settled.':'')}catch(e){$('apiStatus').textContent='Live feed error: '+e.message;$('matchList').innerHTML='<div class="empty">Could not reach the live match feed. Check your connection and retry.</div>'}finally{$('loadDarts').disabled=false}}
+ 
+async function loadDarts(){
+if(isLoadingDarts)return;
+isLoadingDarts=true;
+$('apiStatus').textContent='Fetching fixtures and live scores…';
+$('loadDarts').disabled=true;
+try{
+const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+const part=k=>parts.find(p=>p.type===k)?.value||'';
+const date=part('year')+'-'+part('month')+'-'+part('day');
+const url='https://live2sport.com/api/v1/matches?sport=darts&date='+date+'&limit=100';
+const response=await fetch(url,{method:'GET',headers:{Accept:'application/json'}});
+if(!response.ok)throw new Error('Feed returned HTTP '+response.status);
+const payload=await response.json();
+if(payload.ok===false||payload.error)throw new Error(payload.message||payload.error||'The sports feed reported an error.');
+const raw=Array.isArray(payload.matches)?payload.matches:Array.isArray(payload.data)?payload.data:Array.isArray(payload)?payload:[];
+const matches=raw.map(normalizeMatch);
+allDartsMatches=matches;
+lastDartsFetch=Date.now();
+const live=matches.filter(m=>m._status==='live');
+const upcoming=matches.filter(m=>['prematch','scheduled','upcoming'].includes(m._status));
+const finished=matches.filter(m=>m._status==='finished');
+renderMatchBrowser();
+const settled=await autoSettleFinishedMatches(matches);
+$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(settled?' · Finished-match bets auto-settled.':'');
+}catch(e){
+$('apiStatus').textContent='Live feed error: '+e.message;
+$('matchList').innerHTML='<div class="empty">Could not reach the live match feed. Check your connection and retry.</div>';
+}finally{
+isLoadingDarts=false;
+$('loadDarts').disabled=false;
+}
+}
 async function loadLeaderboard(){const box=$('leaderboard'),label=$('leaderboardStatus');if(!box)return;label.textContent='Updating…';try{const {data,error}=await sb.rpc('get_virtual_leaderboard');if(error)throw error;const rows=Array.isArray(data)?data:[];if(!rows.length){box.innerHTML='<div class="empty">No accounts on the leaderboard yet.</div>'}else{box.innerHTML=rows.map(x=>'<div class="selection" style="margin:6px 0"><span><strong>#'+Number(x.rank)+'</strong> · '+esc(x.username)+'</span><strong>'+money(x.balance)+'</strong></div>').join('')}label.textContent=rows.length+' accounts · updated '+new Date().toLocaleTimeString()}catch(e){box.innerHTML='<div class="empty">Leaderboard unavailable: '+esc(e.message)+'</div>';label.textContent='Could not load'}}
 async function redeemCode(){const code=$('redeemCode').value.trim().toUpperCase();if(!currentUser){$('codeStatus').textContent='Log in first to redeem a code.';return}if(!code){$('codeStatus').textContent='Enter a code first.';return}$('redeemBtn').disabled=true;$('codeStatus').textContent='Checking code…';try{const {data,error}=await sb.rpc('redeem_virtual_code',{p_code:code});if(error)throw error;await refreshAccount();$('redeemCode').value='';$('codeStatus').textContent=data&&data.message?data.message:'Code redeemed successfully. Your virtual balance has been updated.'}catch(e){$('codeStatus').textContent='Could not redeem: '+e.message}finally{$('redeemBtn').disabled=false}}
 $('settleMatchBtn').onclick=async()=>{const event=$('resultEvent').value.trim(),code=$('resultCode').value.trim();if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com'){ $('settleMatchStatus').textContent='Administrator account required.';return }if(!event||!code){$('settleMatchStatus').textContent='Enter the exact match name and a result code.';return}$('settleMatchBtn').disabled=true;$('settleMatchStatus').textContent='Applying result…';try{const {data,error}=await sb.rpc('admin_settle_match',{p_event:event,p_result_code:code});if(error)throw error;$('settleMatchStatus').textContent=data?.message||'Result applied.';await refreshAccount();await loadLeaderboard()}catch(e){$('settleMatchStatus').textContent='Could not apply result: '+e.message}finally{$('settleMatchBtn').disabled=false}};
 function parseSharedStream(value){try{const u=new URL(value);if(u.protocol!=='https:'||!['pdc.tv','www.pdc.tv'].includes(u.hostname))return null;const match=u.pathname.match(/^\/matches\/(\d+)\/?$/);return match?{platform:'pdc',video_id:match[1]}:null}catch(e){return null}}
-function renderSharedStream(stream){const box=$('sharedLivePlayer');if(!stream){box.innerHTML='<div class="empty">No PDC match has been selected yet. Check back later.</div>';$('streamStatus').textContent='No PDC match selected.';return}if(stream.platform==='pdc'){const url='https://www.pdc.tv/matches/'+encodeURIComponent(stream.video_id);box.innerHTML='<div style="position:relative;width:100%;height:min(75vh,760px);min-height:520px;overflow:hidden;border-radius:12px;background:#000"><iframe title="PDC match page" src="'+url+'" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><p class="small muted">If the PDC page does not load inside the player, <a href="'+url+'" target="_blank" rel="noopener">open the match directly on PDC.tv</a>.</p>'}else{box.innerHTML='<div class="empty">Unsupported saved stream. Set a PDC match URL in the admin panel.</div>'}$('streamStatus').textContent='Match selected by the administrator · PDC · updated '+new Date(stream.updated_at).toLocaleString()}
-async function loadSharedStream(){try{const {data,error}=await sb.from('darts_live_stream_config').select('platform,video_id,source_url,updated_at').eq('singleton',true).maybeSingle();if(error)throw error;renderSharedStream(data)}catch(e){$('streamStatus').textContent='Could not load shared stream: '+e.message;$('sharedLivePlayer').innerHTML='<div class="empty">The shared stream is temporarily unavailable.</div>'}}
+
+function renderSharedStream(stream,force=false){
+const box=$('sharedLivePlayer');
+currentSharedStream=stream||null;
+const key=stream?String(stream.platform)+':'+String(stream.video_id)+':'+String(stream.updated_at||''):'';
+if(!force&&key===currentStreamKey&&box.dataset.renderedKey===key)return;
+currentStreamKey=key;
+box.dataset.renderedKey=key;
+if(!stream){
+box.innerHTML='<div class="empty">No PDC match has been selected yet. Check back later.</div>';
+$('streamStatus').textContent='No PDC match selected.';
+return;
+}
+if(stream.platform==='pdc'){
+const url='https://www.pdc.tv/matches/'+encodeURIComponent(stream.video_id);
+box.innerHTML='<div class="stream-launch"><div class="stream-launch-copy"><strong>PDC match page is ready</strong><span>The embedded page stays unloaded until you open it, saving memory.</span></div><button class="btn" type="button" id="loadPdcFrame">Load match page</button><a href="'+url+'" target="_blank" rel="noopener">Open on PDC.tv instead</a></div><div id="pdcFrameSlot"></div>';
+}else{
+box.innerHTML='<div class="empty">Unsupported saved stream. Set a PDC match URL in the admin panel.</div>';
+}
+$('streamStatus').textContent='Match selected by the administrator · PDC · updated '+(stream.updated_at?new Date(stream.updated_at).toLocaleString():'recently')+'. Player is unloaded to save memory.';
+}
+async function loadSharedStream(){
+if(isLoadingStream)return;
+isLoadingStream=true;
+try{
+const {data,error}=await sb.from('darts_live_stream_config').select('platform,video_id,source_url,updated_at').eq('singleton',true).maybeSingle();
+if(error)throw error;
+renderSharedStream(data);
+}catch(e){
+$('streamStatus').textContent='Could not load shared stream: '+e.message;
+$('sharedLivePlayer').innerHTML='<div class="empty">The shared stream is temporarily unavailable.</div>';
+}finally{
+isLoadingStream=false;
+lastStreamFetch=Date.now();
+}
+}
+$('sharedLivePlayer').addEventListener('click',e=>{
+if(e.target.closest('#loadPdcFrame')){
+if(!currentSharedStream||currentSharedStream.platform!=='pdc')return;
+const slot=$('pdcFrameSlot');
+if(!slot)return;
+const url='https://www.pdc.tv/matches/'+encodeURIComponent(currentSharedStream.video_id);
+const frame=document.createElement('iframe');
+frame.id='pdcPlayerFrame';
+frame.title='PDC match page';
+frame.loading='lazy';
+frame.referrerPolicy='strict-origin-when-cross-origin';
+frame.allow='fullscreen';
+frame.src=url;
+const shell=document.createElement('div');
+shell.className='stream-frame-shell';
+const controls=document.createElement('div');
+controls.className='stream-frame-controls';
+const close=document.createElement('button');
+close.type='button';
+close.className='btn secondary';
+close.id='unloadPdcFrame';
+close.textContent='Close player · free memory';
+controls.appendChild(close);
+shell.appendChild(controls);
+shell.appendChild(frame);
+slot.replaceChildren(shell);
+$('streamStatus').textContent='PDC page loaded. Close the player when finished to release its memory.';
+}else if(e.target.closest('#unloadPdcFrame')){
+const frame=$('pdcPlayerFrame');
+if(frame){frame.src='about:blank';frame.remove();}
+renderSharedStream(currentSharedStream,true);
+}
+});
 $('saveSharedStream').onclick=async()=>{const value=$('adminStreamUrl').value.trim(),parsed=parseSharedStream(value);if(!parsed){$('adminStreamStatus').textContent='Enter a PDC match URL in the format https://www.pdc.tv/matches/123456.';return}const button=$('saveSharedStream');button.disabled=true;$('adminStreamStatus').textContent='Saving shared stream…';try{const {data,error}=await sb.rpc('set_darts_live_stream',{p_platform:parsed.platform,p_video_id:parsed.video_id,p_source_url:value});if(error)throw error;$('adminStreamUrl').value='';$('adminStreamStatus').textContent=data?.message||'Shared stream updated.';await loadSharedStream()}catch(e){$('adminStreamStatus').textContent='Could not update stream: '+e.message}finally{button.disabled=false}};
 $('accountPanelToggle').onclick=()=>{const panel=$('accountPanel');const opening=panel.style.display==='none';panel.style.display=opening?'block':'none';if(opening)panel.scrollIntoView({behavior:'smooth',block:'start'})};$('accountPanelClose').onclick=()=>{$('accountPanel').style.display='none'};$('loadDarts').onclick=loadDarts;$('matchTabs').onclick=e=>{const b=e.target.closest('[data-view]');if(!b)return;matchView=b.dataset.view;matchPage=0;renderMatchBrowser()};$('matchSearch').addEventListener('input',()=>{matchPage=0;renderMatchBrowser()});$('matchPrev').onclick=()=>{matchPage=Math.max(0,matchPage-1);renderMatchBrowser()};$('matchNext').onclick=()=>{matchPage++;renderMatchBrowser()};$('refreshLeaderboard').onclick=loadLeaderboard;$('adminPanelToggle').onclick=()=>{const panel=$('adminPanel');const opening=panel.style.display==='none';panel.style.display=opening?'block':'none';$('adminPanelToggle').textContent=opening?'Close admin panel':'Admin panel'};$('adminPanelClose').onclick=()=>{$('adminPanel').style.display='none';$('adminPanelToggle').textContent='Admin panel'};$('adminResetBtn').onclick=async()=>{const code=$('adminResetCode').value.trim().toUpperCase();if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com'){$('adminResetStatus').textContent='Administrator account required.';return}if(!code){$('adminResetStatus').textContent='Enter the admin reset code.';return}const button=$('adminResetBtn');button.disabled=true;$('adminResetStatus').textContent='Running global reset…';try{const {data,error}=await sb.rpc('redeem_virtual_code',{p_code:code});if(error)throw error;$('adminResetCode').value='';$('adminResetStatus').textContent=data?.message||'Global reset completed.';await refreshAccount();await loadLeaderboard()}catch(e){$('adminResetStatus').textContent='Global reset failed: '+e.message}finally{button.disabled=false}};$('redeemBtn').onclick=redeemCode;$('redeemCode').addEventListener('keydown',e=>{if(e.key==='Enter')redeemCode()});$('stake').addEventListener('input',renderSlip);$('signup').onclick=signup;$('login').onclick=login;$('logout').onclick=logout;
 
