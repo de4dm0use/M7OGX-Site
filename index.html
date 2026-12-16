@@ -37,4 +37,4 @@ async function redeemCode(){const code=$('redeemCode').value.trim().toUpperCase(
 $('loadDarts').onclick=loadDarts;$('redeemBtn').onclick=redeemCode;$('redeemCode').addEventListener('keydown',e=>{if(e.key==='Enter')redeemCode()});$('stake').addEventListener('input',renderSlip);$('signup').onclick=signup;$('login').onclick=login;$('logout').onclick=logout;
 
 sb.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;$('logout').disabled=false;try{await refreshAccount();status('Welcome back. Your account is synced.')}catch(e){status('Account setup needed: '+e.message)}}else{render();status('Create an account or log in to sync across devices.')}});sb.auth.onAuthStateChange((_event,session)=>{if(!session){currentUser=null;$('logout').disabled=true}});
-render();renderSlip()})();</script>
+render();renderSlip();loadDarts();setInterval(()=>{if(document.visibilityState==='visible')loadDarts()},60000)})();</script>
