@@ -1,45 +1,27 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="M7OGX amateur radio site and propagation lab">
-  <title>M7OGX • Radio Lab</title>
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="index.html"><span class="dot"></span>M7OGX <span>RADIO LAB</span></a>
-    <nav><a class="active" href="index.html">Home</a><a href="propagation.html">Propagation</a><a href="greyline.html">Grey Line</a><a href="repeaters.html">Repeaters</a><a href="aprs.html">APRS</a><a href="satellites.html">Satellites</a><a href="opengd77.html">OpenGD77</a><a href="tools.html">Tools</a><a href="logbook.html">Logbook</a></nav>
-  </header>
-  <main class="hero">
-    <section class="hero-copy">
-      <p class="eyebrow">M7OGX • AMATEUR RADIO</p>
-      <h1>Radio shack,<br><span>in a browser.</span></h1>
-      <p>Propagation, repeaters, APRS and radio experiments — built as a personal GitHub Pages lab.</p>
-      <div class="module-grid">
-        <a class="module-card" href="propagation.html"><b>Propagation</b><span>Solar data + HF outlook</span></a>
-        <a class="module-card" href="greyline.html"><b>Grey Line</b><span>Day / night terminator</span></a>
-        <a class="module-card" href="repeaters.html"><b>Repeaters</b><span>Nottingham RF explorer</span></a>
-        <a class="module-card" href="aprs.html"><b>APRS</b><span>Packet builder</span></a>
-        <a class="module-card" href="satellites.html"><b>Satellites</b><span>Live orbital tracker</span></a>
-        <a class="module-card" href="opengd77.html"><b>OpenGD77</b><span>MD-UV380 lab</span></a>
-        <a class="module-card" href="tools.html"><b>Tools</b><span>Radio workbench</span></a>
-        <a class="module-card" href="logbook.html"><b>Logbook</b><span>Local QSO logging</span></a><a class="module-card" href="reach.html"><b>Reach</b><span>Distance + bearing</span></a><a class="module-card" href="history.html"><b>History</b><span>Propagation trends</span></a>
-      </div>
-    </section>
-    <section class="terminal">
-      <div class="terminal-head"><span></span><span></span><span></span><b>m7ogx@radio-lab</b></div>
-      <pre>$ status
-CALLSIGN   M7OGX
-MODE       HF / VHF / DMR
-RIG        YAESU FT-840
-LOCATION   UK
-LAB        ONLINE
-
-$ next
-→ propagation / repeaters / APRS</pre>
-    </section>
-  </main>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="Perez Darts virtual-only odds simulator. No real money."><title>Perez Darts | Virtual Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1017;--panel:#151c27;--panel2:#1c2634;--line:#2b394c;--muted:#9aa9bb;--text:#f3f6fa;--green:#45d69a;--gold:#f3c969;--red:#ff7777}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26364b 0,#0c1017 55%);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1080px;margin:auto;padding:20px}.notice{border:1px solid #8d6c2c;background:#332a18;color:#ffe2a0;border-radius:12px;padding:12px 15px;text-align:center;font-weight:900;letter-spacing:.04em}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}.brand{font-size:23px;font-weight:900;letter-spacing:.04em}.brand span{color:var(--green)}.tag{font-size:11px;color:var(--muted);letter-spacing:.14em}.balance{background:linear-gradient(135deg,#183c35,#172a30);border:1px solid #286b58;border-radius:16px;padding:16px 20px;min-width:175px}.balance small{color:#a6cdbf}.balance strong{display:block;font-size:30px;color:var(--green);font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:18px}.panel{background:rgba(21,28,39,.96);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 12px 30px #0002}.panel h2{margin:0 0 12px;font-size:18px}.muted{color:var(--muted)}.small{font-size:12px}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input{width:100%;background:#0e141d;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 11px;outline:none}.field input:focus{border-color:var(--green)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:800;background:var(--green);color:#09251c}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.btn:disabled{opacity:.4;cursor:not-allowed}.selection{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111923;border:1px solid var(--line);padding:12px;border-radius:10px;margin:8px 0}.badge{display:inline-block;border:1px solid #397b68;color:#9ceacb;background:#17352d;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:900;letter-spacing:.08em}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tabs button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:99px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.bet{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0}.bettop{display:flex;justify-content:space-between;gap:10px}.won{color:var(--green)}.lost{color:var(--red)}footer{color:var(--muted);font-size:12px;text-align:center;padding:15px 0 30px}a{color:#9ceacb}@media(max-width:760px){.grid{grid-template-columns:1fr}.header{align-items:flex-start;flex-direction:column}.balance{width:100%}.wrap{padding:13px}.row{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="notice">VIRTUAL SIMULATOR ONLY — NO REAL MONEY, DEPOSITS, WITHDRAWALS OR CASH PRIZES.</div>
+<header class="header"><div><div class="brand">PEREZ <span>DARTS</span></div><div class="tag">DARTS ODDS • PREDICTIONS • VIRTUAL BANKROLL</div></div><div class="balance"><small>AVAILABLE VIRTUAL BALANCE</small><strong id="balance">£10.00</strong></div></header>
+<div class="grid"><main><section class="panel"><h2>Build a darts market</h2><p class="muted small">Enter the exact fixture and copy decimal odds from a published source. This site does not fetch or verify live odds.</p>
+<div class="field"><label for="event">MATCH / EVENT</label><input id="event" placeholder="e.g. Christian Perez vs opponent"></div>
+<div class="row"><div class="field"><label for="player1">PLAYER 1</label><input id="player1" placeholder="Christian Perez"></div><div class="field"><label for="odds1">PLAYER 1 ODDS</label><input id="odds1" type="number" min="1.01" step="0.01" placeholder="e.g. 2.10"></div></div>
+<div class="row"><div class="field"><label for="player2">PLAYER 2</label><input id="player2" placeholder="Opponent"></div><div class="field"><label for="odds2">PLAYER 2 ODDS</label><input id="odds2" type="number" min="1.01" step="0.01" placeholder="e.g. 1.80"></div></div>
+<div class="field"><label for="source">ODDS SOURCE URL (OPTIONAL)</label><input id="source" type="url" placeholder="https://..."></div><button class="btn" id="addMarket">Add match to markets</button>
+<div id="markets" style="margin-top:15px"><div class="empty">No markets added yet. Add a match above to get started.</div></div></section>
+<section class="panel"><h2>Virtual bet history</h2><div id="history"><div class="empty">No bets placed yet.</div></div></section></main>
+<aside><section class="panel"><h2>Bet slip <span class="badge">FAKE MONEY</span></h2><div id="slip"><div class="empty">Choose a selection from a market.</div></div>
+<div class="field"><label for="stake">STAKE (£ VIRTUAL)</label><input id="stake" type="number" min="0.01" step="0.01" value="1"></div>
+<div class="selection"><span class="muted">Potential return</span><strong id="returns">£0.00</strong></div><div class="selection"><span class="muted">Potential profit</span><strong id="profit">£0.00</strong></div><button class="btn" id="place" style="width:100%" disabled>Place virtual bet</button><p class="muted small">Singles are simulated only. Odds are user-entered reference prices, not an offer to bet.</p></section>
+<section class="panel"><h2>Account controls</h2><div class="selection"><span class="muted">Starting balance</span><strong>£10.00</strong></div><button class="btn secondary" id="reset" style="width:100%">Reset virtual account</button><p class="muted small">Balance and history stay in this browser only, using local storage.</p></section>
+<section class="panel"><h2>Settlement</h2><p class="muted small">After a match finishes, mark each selection in your history as won or lost. Any return is credited only in virtual points.</p></section></aside></div>
+<footer>Entertainment and probability practice only. No gambling service. No real currency has value here.</footer></div>
+<script>(()=>{const $=id=>document.getElementById(id),KEY='perezDartsVirtualV1';let state=load(),selected=null;function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.balance==='number')return s}catch(e){}return{balance:10,markets:[],bets:[]}}function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}function money(n){return '£'+Number(n||0).toFixed(2)}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){ $('balance').textContent=money(state.balance);$('markets').innerHTML=state.markets.length?state.markets.map(m=>'<div class="bet"><div class="bettop"><strong>'+esc(m.event)+'</strong><span class="badge">ODDS REFERENCE</span></div><div class="selection"><span>'+esc(m.p1)+'</span><button class="btn secondary choose" data-id="'+m.id+'" data-side="1">'+Number(m.o1).toFixed(2)+'</button></div><div class="selection"><span>'+esc(m.p2)+'</span><button class="btn secondary choose" data-id="'+m.id+'" data-side="2">'+Number(m.o2).toFixed(2)+'</button></div>'+(m.source?'<div class="small muted">Source: <a href="'+esc(m.source)+'" target="_blank" rel="noopener">open odds source</a></div>':'')+'</div>').join(''):'<div class="empty">No markets added yet. Add a match above to get started.</div>';document.querySelectorAll('.choose').forEach(b=>b.addEventListener('click',()=>{const m=state.markets.find(x=>x.id===b.dataset.id);selected={marketId:m.id,event:m.event,name:b.dataset.side==='1'?m.p1:m.p2,odds:Number(b.dataset.side==='1'?m.o1:m.o2)};renderSlip()}));$('history').innerHTML=state.bets.length?state.bets.map(b=>'<div class="bet"><div class="bettop"><strong>'+esc(b.event)+'</strong><span class="'+(b.status==='Won'?'won':b.status==='Lost'?'lost':'muted')+'">'+b.status+'</span></div><div>'+esc(b.name)+' @ '+b.odds.toFixed(2)+'</div><div class="small muted">Stake '+money(b.stake)+' · Potential return '+money(b.potential)+'</div>'+(b.status==='Pending'?'<div class="tabs"><button data-bet="'+b.id+'" data-result="Won">Mark won</button><button data-bet="'+b.id+'" data-result="Lost">Mark lost</button></div>':'')+'</div>').join(''):'<div class="empty">No bets placed yet.</div>';document.querySelectorAll('[data-bet]').forEach(b=>b.addEventListener('click',()=>settle(b.dataset.bet,b.dataset.result)));renderSlip()}
+function renderSlip(){if(!selected){$('slip').innerHTML='<div class="empty">Choose a selection from a market.</div>';$('returns').textContent=money(0);$('profit').textContent=money(0);$('place').disabled=true;return}$('slip').innerHTML='<div class="bet"><strong>'+esc(selected.event)+'</strong><div>'+esc(selected.name)+' @ '+selected.odds.toFixed(2)+'</div><button class="btn secondary" id="clear" style="margin-top:9px">Clear selection</button></div>';$('clear').onclick=()=>{selected=null;renderSlip()};const stake=Number($('stake').value),ok=Number.isFinite(stake)&&stake>0&&stake<=state.balance,ret=ok?stake*selected.odds:0;$('returns').textContent=money(ret);$('profit').textContent=money(Math.max(0,ret-(ok?stake:0)));$('place').disabled=!ok}
+$('stake').addEventListener('input',renderSlip);$('addMarket').onclick=()=>{const event=$('event').value.trim(),p1=$('player1').value.trim(),p2=$('player2').value.trim(),o1=Number($('odds1').value),o2=Number($('odds2').value),source=$('source').value.trim();if(!event||!p1||!p2||!Number.isFinite(o1)||!Number.isFinite(o2)||o1<=1||o2<=1){alert('Enter a match, both players and valid decimal odds greater than 1.00.');return}if(source&&!/^https:\/\//i.test(source)){alert('Use a full https:// source URL.');return}state.markets.unshift({id:crypto.randomUUID(),event,p1,p2,o1,o2,source});['event','player1','player2','odds1','odds2','source'].forEach(id=>$(id).value='');save()};
+$('place').onclick=()=>{const stake=Number($('stake').value);if(!selected||!Number.isFinite(stake)||stake<=0||stake>state.balance)return;state.balance=Math.round((state.balance-stake)*100)/100;state.bets.unshift({id:crypto.randomUUID(),...selected,stake,potential:stake*selected.odds,status:'Pending'});selected=null;$('stake').value='1';save();renderSlip()};
+function settle(id,result){const b=state.bets.find(x=>x.id===id);if(!b||b.status!=='Pending')return;b.status=result;if(result==='Won')state.balance=Math.round((state.balance+b.potential)*100)/100;save()}
+$('reset').onclick=()=>{if(confirm('Reset the virtual account to £10 and erase all virtual bets and markets?')){state={balance:10,markets:[],bets:[]};selected=null;save();renderSlip()}};render();renderSlip()})();</script></body></html>
