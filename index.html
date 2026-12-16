@@ -53,7 +53,7 @@ if(slip&&match&&slip.parentElement!==match.parentElement)match.parentElement.ins
 document.querySelectorAll('[data-app-tab]').forEach(button=>button.addEventListener('click',()=>setAppTab(button.dataset.appTab)));
 setAppTab('matches');
 }
-KEY='perezDartsMarketsV2',SUPABASE_URL='https://nvgnvpekbuecsrnqtnjm.supabase.co',SUPABASE_KEY='sb_publishable_Dgur9htxDQifvrZXXb2T3Q_LyKZbMgL',sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let state=load(),selected=null,currentUser=null,allDartsMatches=[],matchView='live',matchPage=0,autoSettledMatchIds=new Set(),isLoadingDarts=false,isLoadingStream=false,lastDartsFetch=0,lastStreamFetch=0,currentSharedStream=null,currentStreamKey='';
+const KEY='perezDartsMarketsV2',SUPABASE_URL='https://nvgnvpekbuecsrnqtnjm.supabase.co',SUPABASE_KEY='sb_publishable_Dgur9htxDQifvrZXXb2T3Q_LyKZbMgL',sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let state=load(),selected=null,currentUser=null,allDartsMatches=[],matchView='live',matchPage=0,autoSettledMatchIds=new Set(),isLoadingDarts=false,isLoadingStream=false,lastDartsFetch=0,lastStreamFetch=0,currentSharedStream=null,currentStreamKey='';
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.markets))return{balance:10,markets:s.markets,bets:[]}}catch(e){}return{balance:10,markets:[],bets:[]}}
 function saveMarkets(){localStorage.setItem(KEY,JSON.stringify({markets:state.markets}));render()}
 function money(n){return '£'+Number(n||0).toFixed(2)}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
