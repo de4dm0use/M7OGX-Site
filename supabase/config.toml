@@ -1,0 +1,5 @@
+project_id = "darts-fantasy"
+
+[db.migrations]
+enabled = true
+schema_paths = []
