@@ -24,7 +24,7 @@ begin
     raise exception 'Invalid PDC match ID.';
   end if;
   if p_source_url is null or length(p_source_url) > 500 or
-     p_source_url !~ '^https://(www\\.)?pdc\\.tv/matches/[0-9]+/?$' then
+     p_source_url !~ '^https://(www[.])?pdc[.]tv/matches/[0-9]+/?$' then
     raise exception 'Invalid PDC match URL.';
   end if;
   insert into public.darts_live_stream_config(singleton,platform,video_id,source_url,updated_at)
