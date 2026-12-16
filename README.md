@@ -1,25 +1,22 @@
-# M7OGX Radio Lab
+# Perez Darts — Virtual Simulator
 
-Personal amateur-radio GitHub Pages project for **M7OGX**.
+A static, GitHub Pages-friendly darts odds and prediction simulator.
 
-## Modules
+## Important: no real money
+**THIS IS A VIRTUAL SIMULATOR ONLY. NO REAL MONEY, DEPOSITS, WITHDRAWALS OR CASH PRIZES.**
+The £10 starting balance is fictional and has no monetary value. The site does not connect to bookmakers, accept payments, or place real bets.
 
-- **Propagation** — space-weather metrics, HF band estimates and live HamQSL solar-terrestrial graphic.
-- **Grey Line** — browser-side day/night terminator visualisation.
-- **Repeater Explorer** — searchable Nottingham-area repeater set with DMR/FM access details.
-- **APRS Explorer** — local APRS position-packet builder and copy tool.
-- **Satellite Tracker** — live CelesTrak station orbital elements with browser-side SGP4 tracking.
-- **OpenGD77 Lab** — MD-UV380 operating notes, DMR calculator and bindings notebook.
-- **Radio Tools** — wavelength, DMR colour-code, Morse, QSO practice, PSK31/Varicode and repeater-tone utilities.
-- **Logbook** — local browser QSO log with CSV export.
+## Features
+- £10 virtual starting balance
+- Add darts matches and two-way decimal-odds markets
+- Optional source URL for manually entered odds
+- Virtual singles bet slip and potential-return calculator
+- Bet history with manual win/loss settlement
+- Browser localStorage persistence and reset control
+- Responsive mobile-friendly layout
 
-## Data and privacy
+## Odds
+This version does not fetch or verify live odds. Enter match names and decimal odds from a published source yourself, and include its URL where possible. Prices can change and may be unavailable.
 
-The site is static and GitHub Pages friendly. The logbook uses browser localStorage and is not uploaded by the site itself. The APRS builder only creates text; it does not transmit anything.
-Propagation values come from the repository's generated space-weather JSON when available. The HF band scores are heuristic estimates, not a propagation prediction. The HamQSL graphic is loaded live from HamQSL.
-Satellite tracking uses CelesTrak GP/TLE data and the open-source satellite.js library.
-
-## Development
-
-No build system is required. Edit the HTML/CSS/JS files and push to main.
-The GitHub Pages deployment workflow is in .github/workflows/deploy-pages.yml.
+## Deploy
+Static site; GitHub Pages can serve `index.html` directly. No build step or API key is required.
