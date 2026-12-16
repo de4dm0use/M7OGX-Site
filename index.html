@@ -136,6 +136,7 @@ const box=$('sharedLivePlayer');
 currentSharedStream=stream||null;
 const key=stream?String(stream.platform)+':'+String(stream.video_id)+':'+String(stream.updated_at||''):'';
 if(!force&&key===currentStreamKey&&box.dataset.renderedKey===key)return;
+const oldFrame=$('pdcPlayerFrame');if(oldFrame){oldFrame.src='about:blank';oldFrame.remove();}
 currentStreamKey=key;
 box.dataset.renderedKey=key;
 if(!stream){
