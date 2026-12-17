@@ -22,23 +22,43 @@ jobs:
           SUPABASE_URL: https://nvgnvpekbuecsrnqtnjm.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DARTS_EMAIL_TRIGGER_SECRET: ${{ secrets.DARTS_EMAIL_TRIGGER_SECRET }}
+        shell: bash
         run: |
-          test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "::error::Missing GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY" && exit 1)
-          test -n "$DARTS_EMAIL_TRIGGER_SECRET" || (echo "::error::Missing GitHub Actions secret DARTS_EMAIL_TRIGGER_SECRET" && exit 1)
-          response=$(curl --silent --show-error --write-out '\nHTTP_STATUS:%{http_code}' \
+          set -euo pipefail
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "::error::Missing GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY"; exit 1; }
+          test -n "$DARTS_EMAIL_TRIGGER_SECRET" || { echo "::error::Missing GitHub Actions secret DARTS_EMAIL_TRIGGER_SECRET"; exit 1; }
+
+          response=$(curl --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --max-time 35 --write-out $'\\nHTTP_STATUS:%{http_code}' \
             --request POST "$SUPABASE_URL/functions/v1/send-darts-result-email" \
             --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             --header "x-darts-trigger-secret: $DARTS_EMAIL_TRIGGER_SECRET" \
             --header "Content-Type: application/json" \
             --data '{}')
+
           http_status="${response##*HTTP_STATUS:}"
-          body="${response%$'\n'HTTP_STATUS:*}"
+          body="${response%$'\\n'HTTP_STATUS:*}"
+          if [[ ! "$http_status" =~ ^[0-9]{3}$ ]]; then
+            echo "::error::Supabase did not return a valid HTTP status."
+            echo "$body"
+            exit 1
+          fi
+
           echo "Supabase HTTP status: $http_status"
           echo "Supabase response:"
           echo "$body" | jq . 2>/dev/null || echo "$body"
-          if [ "$http_status" -ge 400 ]; then
-            echo "::error::Supabase rejected the request (HTTP $http_status)"
+
+          if (( http_status < 200 || http_status >= 300 )); then
+            echo "::error::Supabase rejected the request (HTTP $http_status). Check the missing configuration names or error above."
             exit 1
           fi
-          echo "$body" | jq -e '(.failed | length) == 0 and (.error == null)' >/dev/null
+
+          echo "$body" | jq -e '
+            type == "object" and
+            (.error == null) and
+            ((.failed | length) == 0) and
+            ((.sent | length) == .checked)
+          ' >/dev/null || {
+            echo "::error::Email sender returned an incomplete result or one or more emails failed."
+            exit 1
+          }
