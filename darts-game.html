@@ -17,18 +17,20 @@
  <div class="player" id="p1"><div class="turn" id="turn1">WAITING</div><input id="name1" maxlength="18" value="Player 2" aria-label="Player 2 name"><div class="score" id="score1">501</div><div class="meta"><span id="darts1">0 darts this leg</span><span id="legs1">0 legs</span></div></div>
 </div>
 <div class="notice"><div class="turnline" id="status">Player 1 to throw · 501 remaining</div><div class="muted small" id="visitText">Three darts per turn. Double out is on.</div><div id="lastThrow" style="font-weight:800;margin-top:5px">Choose a segment on the board.</div></div>
-<div class="controls"><label class="muted small" for="startScore">Start score</label><select class="mode" id="startScore"><option value="501">501</option><option value="301">301</option><option value="101">101</option></select><button class="btn secondary" id="undo">Undo dart</button><button class="btn secondary" id="nextLeg">Next leg</button><button class="btn" id="newGame">New match</button></div>
+<div class="notice" id="checkoutGuide" aria-live="polite">Checkout guide: start a leg to see suggested routes.</div>
+<div class="controls"><label class="muted small" for="startScore">Start score</label><select class="mode" id="startScore"><option value="501">501</option><option value="301">301</option><option value="101">101</option></select><label class="muted small"><input id="vsComputer" type="checkbox"> Play vs computer</label><label class="muted small" for="computerLevel">CPU level</label><select class="mode" id="computerLevel"><option value="easy">Beginner</option><option value="medium" selected>Club</option><option value="hard">Pro</option></select><button class="btn secondary" id="undo">Undo dart</button><button class="btn secondary" id="nextLeg">Next leg</button><button class="btn" id="newGame">New match</button></div>
+<div class="notice small" id="matchStats" aria-live="polite">Match stats · 3-dart average: 0.0 · 100+ visits: 0 · Best visit: 0</div>
 </section>
 <div class="layout">
 <section class="panel"><div class="boardwrap"><svg id="board" class="board" viewBox="0 0 500 500" role="img" aria-label="Interactive dartboard. Click a segment to score a dart."></svg></div><div class="hint">Click the board where your dart lands · Outside the double ring = miss</div></section>
-<section class="panel"><h2 style="margin:0 0 10px">Match history</h2><div class="muted small" style="margin-bottom:8px">Every visit is recorded here. A bust restores the score at the start of that visit.</div><div class="history" id="history"><div class="muted small">No darts thrown yet.</div></div></section>
+<section class="panel"><h2 style="margin:0 0 10px">Match history</h2><div class="muted small" style="margin-bottom:8px">Every visit is recorded here. A bust restores the score at the start of that visit. Match averages and high visits are tracked across legs.</div><div class="history" id="history"><div class="muted small">No darts thrown yet.</div></div></section>
 </div>
 <footer class="muted small" style="text-align:center;padding:8px">Virtual practice only · No stakes, prizes or real-money play.</footer>
 </main>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), order=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],cx=250,cy=250;
-let start=501, scores=[501,501], legs=[0,0], player=0, darts=0, visit=[], history=[], finished=false, snapshots=[];
+let start=501, scores=[501,501], legs=[0,0], player=0, darts=0, visit=[], history=[], finished=false, snapshots=[], matchStats=[{darts:0,points:0,visits:0,bigVisits:0,best:0,checkouts:0},{darts:0,points:0,visits:0,bigVisits:0,best:0,checkouts:0}],cpuTimer=null;
 const polar=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
 function ringPath(r1,r2,a1,a2){const p1=polar(r1,a1),p2=polar(r1,a2),p3=polar(r2,a2),p4=polar(r2,a1);return 'M'+p1.join(',')+' A'+r1+','+r1+' 0 0 1 '+p2.join(',')+' L'+p3.join(',')+' A'+r2+','+r2+' 0 0 0 '+p4.join(',')+' Z'}
 function drawBoard(){
@@ -38,23 +40,69 @@ function drawBoard(){
  $('board').innerHTML=out;
 }
 function scoreHit(x,y){const dx=x-cx,dy=cy-y,r=Math.hypot(dx,dy);if(r>226)return {score:0,label:'Miss',double:false};if(r<=6.5)return {score:50,label:'Bullseye (50)',double:true};if(r<=16)return {score:25,label:'Outer bull (25)',double:false};let a=(Math.atan2(dx,dy)*180/Math.PI+360)%360;let idx=Math.floor(((a+9)%360)/18),n=order[idx];if(r>=162&&r<=170)return {score:n*2,label:'Double '+n,double:true};if(r>=99&&r<=107)return {score:n*3,label:'Treble '+n,double:false};return {score:n,label:'Single '+n,double:false}}
-function snapshot(){snapshots.push({scores:scores.slice(),legs:legs.slice(),player,darts,visit:visit.slice(),history:history.slice(),finished});}
-function show(){for(let i=0;i<2;i++){ $('score'+i).textContent=scores[i];$('p'+i).classList.toggle('active',player===i&&!finished);$('turn'+i).textContent=finished?'MATCH COMPLETE':player===i?'THROWING NOW':'WAITING';$('darts'+i).textContent=(i===player?darts:0)+' darts this turn';$('legs'+i).textContent=legs[i]+' legs';}const name=$('name'+player).value.trim()||'Player '+(player+1);$('status').textContent=finished?$('name'+(1-player)).value+' wins the leg!':name+' to throw · '+scores[player]+' remaining';$('visitText').textContent=finished?'Start the next leg or reset the match.':(3-darts)+' dart(s) left this turn · Double out is on.';$('undo').disabled=!snapshots.length;$('nextLeg').disabled=!finished;}
+function snapshot(){snapshots.push({scores:scores.slice(),legs:legs.slice(),player,darts,visit:visit.slice(),history:history.slice(),finished,matchStats:matchStats.map(x=>({...x}))});}
+
+const allHits=(()=>{const a=[];for(let n=1;n<=20;n++)a.push({score:n,label:'S'+n,double:false});for(let n=1;n<=20;n++)a.push({score:n*2,label:'D'+n,double:true});for(let n=1;n<=20;n++)a.push({score:n*3,label:'T'+n,double:false});a.push({score:25,label:'25',double:false},{score:50,label:'Bull',double:true});return a.sort((x,y)=>y.score-x.score||Number(y.double)-Number(x.double))})();
+const doubleHits=allHits.filter(x=>x.double);
+function checkoutRoute(value){
+ if(value>170||value<2)return null;
+ function search(remaining,dartsLeft,path){
+  if(dartsLeft===1){const finish=doubleHits.find(x=>x.score===remaining);return finish?[...path,finish]:null}
+  for(const hit of allHits){if(hit.score<=0||hit.score>=remaining)continue;const next=remaining-hit.score;if(next===1)continue;const found=search(next,dartsLeft-1,[...path,hit]);if(found)return found}
+  return null
+ }
+ for(let count=1;count<=3;count++){const route=search(value,count,[]);if(route)return route}
+ return null
+}
+function updateCheckoutGuide(){
+ const el=$('checkoutGuide');if(!el)return;const route=checkoutRoute(scores[player]);
+ if(route){el.textContent='Checkout available: '+route.map(x=>x.label).join(' → ')+' · '+scores[player]+' remaining. Final dart must be a double or bull.'}
+ else if(scores[player]>170){el.textContent=scores[player]+' remaining · no standard 3-dart checkout yet (maximum is 170).'}
+ else if(scores[player]===1){el.textContent='1 remaining · this is a bust risk. Leave an even number for a double.'}
+ else{el.textContent=scores[player]+' remaining · no 3-dart checkout found. Set up a finish.'}
+}
+function updateMatchStats(){
+ const totals=matchStats.map((x,i)=>({name:$('name'+i).value||'Player '+(i+1),...x}));
+ $('matchStats').textContent=totals.map(x=>x.name+': '+(x.darts?((x.points/x.darts)*3).toFixed(1):'0.0')+' avg · '+x.bigVisits+' × 100+ · best '+x.best+' · '+x.checkouts+' checkouts').join('  |  ');
+}
+function recordVisit(result,points){
+ const stat=matchStats[player],totalDarts=visit.length;
+ stat.darts+=totalDarts;stat.visits++;stat.points+=points;
+ stat.best=Math.max(stat.best,points);if(points>=100)stat.bigVisits++;
+ if(result==='CHECKOUT')stat.checkouts++;
+}
+function isComputerTurn(){return $('vsComputer').checked&&player===1&&!finished}
+function cpuHit(){
+ const level=$('computerLevel').value,skill=level==='easy'?.18:level==='hard'?.48:.32;
+ const route=checkoutRoute(scores[1]),checkoutChance=level==='easy'?.2:level==='hard'?.82:.58;
+ if(route&&Math.random()<checkoutChance)return {...route[0]};
+ const r=Math.random();
+ if(r<skill*.35)return {score:60,label:'T20',double:false};
+ if(r<skill*.65)return {score:40,label:'D20',double:true};
+ if(r<skill)return {score:20,label:'S20',double:false};
+ if(r<.08)return {score:25,label:'25',double:false};
+ const n=1+Math.floor(Math.random()*20),doubleRoll=Math.random()<skill*.12;
+ return {score:doubleRoll?n*2:n,label:(doubleRoll?'D':'S')+n,double:doubleRoll};
+}
+function scheduleComputerTurn(){clearTimeout(cpuTimer);if(isComputerTurn())cpuTimer=setTimeout(computerThrow,650)}
+function computerThrow(){if(!isComputerTurn())return;throwAt(cpuHit());if(isComputerTurn())scheduleComputerTurn()}
+function updateComputerMode(){const enabled=$('vsComputer').checked;$('name1').readOnly=enabled;if(enabled){$('name1').value='Computer';$('name1').setAttribute('aria-label','Computer opponent')}else{$('name1').value='Player 2';$('name1').setAttribute('aria-label','Player 2 name')}show();scheduleComputerTurn()}
+function show(){for(let i=0;i<2;i++){ $('score'+i).textContent=scores[i];$('p'+i).classList.toggle('active',player===i&&!finished);$('turn'+i).textContent=finished?'MATCH COMPLETE':player===i?'THROWING NOW':'WAITING';$('darts'+i).textContent=(i===player?darts:0)+' darts this turn';$('legs'+i).textContent=legs[i]+' legs';}const name=$('name'+player).value.trim()||'Player '+(player+1);$('status').textContent=finished?$('name'+(1-player)).value+' wins the leg!':name+' to throw · '+scores[player]+' remaining';$('visitText').textContent=finished?'Start the next leg or reset the match.':(3-darts)+' dart(s) left this turn · Double out is on.';$('undo').disabled=!snapshots.length;$('nextLeg').disabled=!finished;updateCheckoutGuide();updateMatchStats();}
 function record(message){$('lastThrow').textContent=message;}
-function changePlayer(){player=1-player;darts=0;visit=[];show();}
+function changePlayer(){player=1-player;darts=0;visit=[];show();scheduleComputerTurn();}
 function throwAt(hit){if(finished)return;snapshot();const before=scores[player],next=before-hit.score;visit.push(hit);darts++;
- if(next===0&&hit.double){scores[player]=0;legs[player]++;history.unshift({name:$('name'+player).value||'Player '+(player+1),detail:visit.map(x=>x.label).join(' · '),result:'CHECKOUT',points:before});finished=true;record('Checkout! '+hit.label+' — leg won.');show();return}
- if(next<=1){scores[player]=before;history.unshift({name:$('name'+player).value||'Player '+(player+1),detail:visit.map(x=>x.label).join(' · '),result:'BUST',points:0});record('Bust! Score restored to '+before+'.');changePlayer();return}
- scores[player]=next;record(hit.label+' · '+hit.score+' points');if(darts===3){history.unshift({name:$('name'+player).value||'Player '+(player+1),detail:visit.map(x=>x.label).join(' · '),result:visit.reduce((a,b)=>a+b.score,0)+' scored',points:visit.reduce((a,b)=>a+b.score,0)});changePlayer()}else show();
+ if(next===0&&hit.double){scores[player]=0;legs[player]++;recordVisit('CHECKOUT',before);history.unshift({name:$('name'+player).value||'Player '+(player+1),detail:visit.map(x=>x.label).join(' · '),result:'CHECKOUT',points:before});finished=true;record('Checkout! '+hit.label+' — leg won.');show();return}
+ if(next<=1){scores[player]=before;recordVisit('BUST',0);history.unshift({name:$('name'+player).value||'Player '+(player+1),detail:visit.map(x=>x.label).join(' · '),result:'BUST',points:0});record('Bust! Score restored to '+before+'.');changePlayer();return}
+ scores[player]=next;record(hit.label+' · '+hit.score+' points');if(darts===3){const visitPoints=visit.reduce((a,b)=>a+b.score,0);recordVisit('SCORED',visitPoints);history.unshift({name:$('name'+player).value||'Player '+(player+1),detail:visit.map(x=>x.label).join(' · '),result:visitPoints+' scored',points:visitPoints});changePlayer()}else show();
 }
 $('board').addEventListener('click',e=>{if(finished)return;const rect=$('board').getBoundingClientRect(),scaleX=500/rect.width,scaleY=500/rect.height,x=(e.clientX-rect.left)*scaleX,y=(e.clientY-rect.top)*scaleY;const hit=scoreHit(x,y);throwAt(hit)});
-$('undo').onclick=()=>{const s=snapshots.pop();if(!s)return;scores=s.scores;legs=s.legs;player=s.player;darts=s.darts;visit=s.visit;history=s.history;finished=s.finished;record('Last dart undone.');show();};
-function resetLeg(){start=Number($('startScore').value);scores=[start,start];player=0;darts=0;visit=[];history=[];finished=false;snapshots=[];record('Choose a segment on the board.');show()}
+$('undo').onclick=()=>{const s=snapshots.pop();if(!s)return;scores=s.scores;legs=s.legs;player=s.player;darts=s.darts;visit=s.visit;history=s.history;finished=s.finished;matchStats=s.matchStats||matchStats;record('Last dart undone.');show();scheduleComputerTurn();};
+function resetLeg(){clearTimeout(cpuTimer);start=Number($('startScore').value);scores=[start,start];player=0;darts=0;visit=[];history=[];finished=false;snapshots=[];record('Choose a segment on the board.');show()}
 $('nextLeg').onclick=()=>{if(!finished)return;start=Number($('startScore').value);scores=[start,start];player=1-player;darts=0;visit=[];history=[];finished=false;snapshots=[];record('New leg — '+($('name'+player).value||'Player '+(player+1))+' throws first.');show()};
-$('newGame').onclick=()=>{legs=[0,0];resetLeg()};
+$('newGame').onclick=()=>{legs=[0,0];matchStats=[{darts:0,points:0,visits:0,bigVisits:0,best:0,checkouts:0},{darts:0,points:0,visits:0,bigVisits:0,best:0,checkouts:0}];resetLeg()};
 $('startScore').onchange=()=>{if(!history.length&&!darts)resetLeg()};
-$('name0').addEventListener('input',show);$('name1').addEventListener('input',show);
-drawBoard();show();
+$('name0').addEventListener('input',show);$('name1').addEventListener('input',show);$('vsComputer').addEventListener('change',updateComputerMode);$('computerLevel').addEventListener('change',()=>{if(isComputerTurn())scheduleComputerTurn()});
+drawBoard();updateComputerMode();show();
 })();
 </script>
 </body></html>
