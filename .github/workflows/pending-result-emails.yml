@@ -19,14 +19,15 @@ jobs:
     steps:
       - name: Ask Supabase to send pending result requests through Resend
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://nvgnvpekbuecsrnqtnjm.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          test -n "$SUPABASE_URL" || (echo "Missing SUPABASE_URL secret" && exit 1)
-          test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "Missing SUPABASE_SERVICE_ROLE_KEY secret" && exit 1)
-          curl --fail-with-body --silent --show-error \
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "::error::Missing GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY" && exit 1)
+          response=$(curl --fail-with-body --silent --show-error \
             --request POST "$SUPABASE_URL/functions/v1/send-darts-result-email" \
             --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             --header "Content-Type: application/json" \
-            --data '{}'
+            --data '{}')
+          echo "$response" | jq .
+          echo "$response" | jq -e '(.failed | length) == 0 and (.error == null)' >/dev/null
