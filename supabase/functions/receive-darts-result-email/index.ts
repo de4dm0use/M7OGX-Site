@@ -43,6 +43,8 @@ Deno.serve(async (req) => {
   const email = await emailResponse.json();
   if (!emailResponse.ok) return json({ error: "Could not retrieve received email: " + (email.message || emailResponse.statusText) }, 502);
 
+  if (email.authentication?.dmarc !== "pass") return json({ received: true, ignored: true, reason: "Sender authentication did not pass DMARC." });
+
   const body = String(email.text || email.html?.replace(/<[^>]*>/g, " ") || "");
   const firstLine = body.split(/\r?\n/).map((line: string) => line.trim()).find((line: string) => line && !line.startsWith(">"));
   const result = firstLine?.match(/^(WIN|LOSE)\b/i);
