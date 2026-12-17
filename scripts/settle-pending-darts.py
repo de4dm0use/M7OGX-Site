@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hourly unattended darts settlement and email-reply result handling."""
+"""Hourly unattended automatic settlement from the darts results feed."""
 import json
 import os
 import re
@@ -53,32 +53,7 @@ def event_name(m):
     return (m.get("league") or "Darts") + " · " + home + " vs " + away
 
 
-def notify_admin_pending_matches():
-    if not MAIL_ADDRESS or not MAIL_PASSWORD:
-        print("Email alerts skipped: add ICLOUD_EMAIL_ADDRESS and ICLOUD_APP_PASSWORD secrets.")
-        return
-    requests = request(BASE + "/rest/v1/rpc/claim_pending_sms_result_requests",
-                       "POST", {})
-    for item in requests if isinstance(requests, list) else []:
-        code = item["request_code"]
-        event = item["match_event"]
-        selections = item.get("player_selections") or []
-        try:
-            send_result_email(code, event, selections)
-            request(BASE + "/rest/v1/rpc/mark_sms_result_request_notified",
-                    "POST", {"p_code": code})
-            print(f"Email result request sent for {event}.")
-        except Exception as exc:
-            print(f"Could not send email result request for {event}: {exc}")
-
-
 def main():
-    # Process replies first so manual results are applied before the next alert sweep.
-    try:
-        process_email_replies()
-    except Exception as exc:
-        print("Email reply sweep failed:", exc, file=sys.stderr)
-
     query = urllib.parse.urlencode({"status": "eq.Pending", "select": "event"})
     rows = request(BASE + "/rest/v1/virtual_bets?" + query)
     events = {str(x.get("event") or "").strip() for x in rows if x.get("event")}
