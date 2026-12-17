@@ -21,12 +21,15 @@ jobs:
         env:
           SUPABASE_URL: https://nvgnvpekbuecsrnqtnjm.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DARTS_EMAIL_TRIGGER_SECRET: ${{ secrets.DARTS_EMAIL_TRIGGER_SECRET }}
         run: |
           test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "::error::Missing GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY" && exit 1)
+          test -n "$DARTS_EMAIL_TRIGGER_SECRET" || (echo "::error::Missing GitHub Actions secret DARTS_EMAIL_TRIGGER_SECRET" && exit 1)
           response=$(curl --silent --show-error --write-out '\nHTTP_STATUS:%{http_code}' \
             --request POST "$SUPABASE_URL/functions/v1/send-darts-result-email" \
             --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            --header "x-darts-trigger-secret: $DARTS_EMAIL_TRIGGER_SECRET" \
             --header "Content-Type: application/json" \
             --data '{}')
           http_status="${response##*HTTP_STATUS:}"
