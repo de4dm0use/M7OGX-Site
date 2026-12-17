@@ -25,8 +25,11 @@ IMAP_HOST = "imap.mail.me.com"
 
 def request(url, method="GET", payload=None):
     body = None if payload is None else json.dumps(payload).encode()
-    headers = {"apikey": KEY, "Authorization": "Bearer " + KEY,
-               "Accept": "application/json"}
+    headers = {"Accept": "application/json"}
+    # Never send the Supabase service-role key to the public sports feed.
+    if url.startswith(BASE + "/"):
+        headers["apikey"] = KEY
+        headers["Authorization"] = "Bearer " + KEY
     if body is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
