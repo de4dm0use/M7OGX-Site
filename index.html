@@ -172,7 +172,7 @@ lastLive2SportRequestAt=Date.now();
 const controller=new AbortController();
 const timeout=setTimeout(()=>controller.abort(),15000);
 try{
-response=await fetch(url,{method:'GET',mode:'cors',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
+response=await fetch(url,{method:'GET',mode:'cors',cache:'no-store',headers:{Accept:'application/json',apikey:SUPABASE_KEY},signal:controller.signal});
 }finally{clearTimeout(timeout)}
 if(response.ok)break;
 if(![429,500,502,503,504].includes(response.status)||attempt===2)throw new Error('Live2Sport returned HTTP '+response.status+' for '+date);
