@@ -1,6 +1,11 @@
 name: Hourly unattended darts settlement
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/hourly-darts-settlement.yml"
+      - "scripts/settle-pending-darts.py"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -15,7 +20,7 @@ concurrency:
 jobs:
   settle:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Run hourly pending-bet results sweep
