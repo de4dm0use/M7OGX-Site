@@ -1,26 +1,16 @@
 #!/usr/bin/env python3
 """Hourly unattended darts settlement and email-reply result handling."""
-import email
-import imaplib
 import json
 import os
 import re
-import smtplib
 import sys
 import urllib.parse
 import urllib.request
-from email.header import decode_header, make_header
-from email.message import EmailMessage
-from email.utils import parseaddr
 from datetime import date, timedelta
 
 BASE = os.environ["SUPABASE_URL"].rstrip("/")
 KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 FEED = "https://live2sport.com/api/v1/matches"
-MAIL_ADDRESS = os.environ.get("ICLOUD_EMAIL_ADDRESS", "").strip()
-MAIL_PASSWORD = os.environ.get("ICLOUD_APP_PASSWORD", "").strip()
-SMTP_HOST = "smtp.mail.me.com"
-IMAP_HOST = "imap.mail.me.com"
 
 
 def request(url, method="GET", payload=None):
@@ -36,136 +26,6 @@ def request(url, method="GET", payload=None):
     with urllib.request.urlopen(req, timeout=35) as res:
         raw = res.read()
         return json.loads(raw) if raw else {}
-
-
-def send_email(subject, body):
-    if not MAIL_ADDRESS or not MAIL_PASSWORD:
-        raise RuntimeError("iCloud email secrets are not configured.")
-    msg = EmailMessage()
-    msg["From"] = MAIL_ADDRESS
-    msg["To"] = MAIL_ADDRESS
-    msg["Subject"] = subject
-    msg["Reply-To"] = MAIL_ADDRESS
-    msg.set_content(body)
-    with smtplib.SMTP(SMTP_HOST, 587, timeout=30) as smtp:
-        smtp.ehlo()
-        smtp.starttls()
-        smtp.ehlo()
-        smtp.login(MAIL_ADDRESS, MAIL_PASSWORD)
-        smtp.send_message(msg)
-
-
-def send_result_email(code, event, selections):
-    players = re.split(r"\s+vs\s+", event, maxsplit=1, flags=re.IGNORECASE)
-    if len(players) != 2:
-        raise RuntimeError("Could not identify both players in the match name.")
-    first = re.sub(r"^.*[·:]\s*", "", players[0]).strip()
-    second = players[1].strip()
-    if not first or not second:
-        raise RuntimeError("Could not identify both players in the match name.")
-    subject = f"[Perez Darts Result: {code}] {event}"
-    body = (
-        "Perez Darts needs you to confirm this match result.\n\n"
-        f"Did {first} beat {second}?\n\n"
-        "Reply to this email with just one word:\n"
-        "WIN  = Yes, the first player beat the second player.\n"
-        "LOSE = No, the second player beat the first player.\n\n"
-        f"Match: {event}\n"
-        f"Result code: {code}\n\n"
-        "Only reply to this email once the match result is known. "
-        "This settles virtual bets only."
-    )
-    send_email(subject, body)
-
-
-def decoded_subject(message):
-    value = message.get("Subject", "")
-    try:
-        return str(make_header(decode_header(value)))
-    except Exception:
-        return value
-
-
-def plain_body(message):
-    parts = message.walk() if message.is_multipart() else [message]
-    for part in parts:
-        if part.get_content_type() != "text/plain" or part.get_content_disposition() == "attachment":
-            continue
-        raw = part.get_payload(decode=True)
-        if raw is None:
-            continue
-        charset = part.get_content_charset() or "utf-8"
-        try:
-            return raw.decode(charset, errors="replace")
-        except LookupError:
-            return raw.decode("utf-8", errors="replace")
-    return ""
-
-
-def first_reply_word(body):
-    for line in body.splitlines():
-        line = line.strip()
-        if not line or line.startswith(">") or line.lower().startswith(("on ", "from:", "sent:", "to:", "subject:")):
-            continue
-        match = re.match(r"^(WIN|LOSE)\b", line, re.IGNORECASE)
-        if match:
-            return match.group(1).upper()
-        # The first actual line is the reply; don't accidentally read quoted instructions.
-        return None
-    return None
-
-
-def process_email_replies():
-    if not MAIL_ADDRESS or not MAIL_PASSWORD:
-        print("Email reply checking skipped: iCloud email secrets are not configured.")
-        return
-    mailbox = imaplib.IMAP4_SSL(IMAP_HOST, 993)
-    try:
-        mailbox.login(MAIL_ADDRESS, MAIL_PASSWORD)
-        mailbox.select("INBOX")
-        status, data = mailbox.search(None, "UNSEEN")
-        if status != "OK":
-            raise RuntimeError("Could not search the iCloud inbox.")
-        for message_id in data[0].split():
-            status, fetched = mailbox.fetch(message_id, "(RFC822)")
-            if status != "OK" or not fetched or not isinstance(fetched[0], tuple):
-                continue
-            message = email.message_from_bytes(fetched[0][1])
-            subject = decoded_subject(message)
-            match = re.search(r"\[Perez Darts Result:\s*([A-F0-9]{8})\]", subject, re.IGNORECASE)
-            if not match:
-                continue
-            code = match.group(1).upper()
-            sender = parseaddr(message.get("From", ""))[1].strip().lower()
-            if sender != MAIL_ADDRESS.lower():
-                print(f"Ignored result reply {code}: sender is not the configured admin email.")
-                mailbox.store(message_id, "+FLAGS", "\\Seen")
-                continue
-            result_word = first_reply_word(plain_body(message))
-            if result_word not in ("WIN", "LOSE"):
-                print(f"Ignored reply for {code}: reply must start with WIN or LOSE.")
-                mailbox.store(message_id, "+FLAGS", "\\Seen")
-                continue
-
-            try:
-                result = request(BASE + "/rest/v1/rpc/settle_pending_match_from_email",
-                                 "POST", {"p_code": code, "p_result": result_word})
-                print(f"Email reply {result_word} applied to {result.get('event', 'match')}: "
-                      f"{result.get('bets_settled', 0)} virtual bets settled.")
-            except Exception as exc:
-                print(f"Could not apply email reply {code}: {exc}")
-                try:
-                    send_email(f"[Perez Darts] Could not apply result {code}",
-                               f"The reply could not be applied: {exc}\n\n"
-                               "The request may already be settled or the result may be invalid.")
-                except Exception as mail_exc:
-                    print("Could not send reply error email:", mail_exc)
-            mailbox.store(message_id, "+FLAGS", "\\Seen")
-    finally:
-        try:
-            mailbox.logout()
-        except Exception:
-            pass
 
 
 def score_pair(value):
@@ -266,18 +126,12 @@ def main():
         except Exception as exc:
             print("Settlement failed for", event, ":", exc)
     print(f"Checked {len(events)} pending match names across {len(dates)} dates; settled {settled} bets.")
-    try:
-        notify_admin_pending_matches()
-    except Exception as exc:
-        print("Email notification sweep failed:", exc, file=sys.stderr)
+
 
 
 if __name__ == "__main__":
     try:
-        if "--email-replies-only" in sys.argv:
-            process_email_replies()
-        else:
-            main()
+        main()
     except Exception as exc:
         print("Worker failed:", exc, file=sys.stderr)
         sys.exit(1)
