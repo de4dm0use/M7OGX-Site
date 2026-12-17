@@ -170,3 +170,85 @@ footer{margin-top:25px;padding:20px 0 8px;border-top:1px solid #22334a;color:#78
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* Google OAuth sign-in */
+
+
+/* Dashboard, public profiles and admin operations */
+.dashboard-panel,.profile-panel{border-color:#3b5264;background:linear-gradient(145deg,#172536,#111b28)}
+.dashboard-panel .bettop{align-items:flex-start}
+.dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.dashboard-stat{display:grid;gap:5px;padding:14px;border:1px solid #344b60;border-radius:12px;background:#101c2a}
+.dashboard-stat span,.profile-stats span{font-size:10px;color:#9dafc1;font-weight:750}
+.dashboard-stat strong{font-size:23px;color:#8de9be;font-variant-numeric:tabular-nums}
+.dashboard-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 17px}
+.dashboard-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:11px}
+.dashboard-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.dashboard-columns>section{min-width:0}
+.dashboard-columns h3,.subheading{margin:0 0 8px;color:#eaf2fb;font-size:13px;font-weight:900}
+.feed-mini{display:grid;gap:3px;padding:10px 12px;margin:7px 0;border:1px solid #2c4156;border-radius:10px;background:#101c29;min-width:0}
+.feed-mini strong{font-size:11px;overflow-wrap:anywhere}
+.feed-mini span{font-size:10px;color:#9dafc1;overflow-wrap:anywhere}
+#homeFeedFreshness{margin:13px 0 0}
+.activity-item,.admin-request{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;margin:7px 0;border:1px solid #2c4156;border-radius:11px;background:#101c29}
+.activity-item>div:first-child,.admin-request>div{display:grid;gap:3px;min-width:0}
+.activity-item strong,.admin-request strong{font-size:11px}
+.activity-item span,.admin-request span{font-size:10px;color:#9dafc1;overflow-wrap:anywhere}
+.activity-meta{display:grid;justify-items:end;gap:5px;white-space:nowrap}
+.activity-meta strong{font-size:10px;color:#91e9bd}
+.profile-identity{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #354d61;border-radius:13px;background:#101d2b}
+.profile-identity>div:last-child{display:grid;gap:3px}
+.profile-identity strong{font-size:14px}
+.profile-identity span{font-size:10px;color:#9dafc1}
+.profile-avatar{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#235c4b,#263a59);border:1px solid #4a9079;color:#a9f4d0;font-weight:950;font-size:16px;flex:0 0 auto}
+.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.profile-stats>div{display:grid;gap:4px;padding:10px;border:1px solid #2e4359;border-radius:10px;background:#101b29}
+.profile-stats strong{font-size:17px;color:#8de9be;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.profile-search{display:flex;gap:8px}
+.profile-search input{min-width:0;flex:1}
+.profile-search button{white-space:nowrap}
+.profile-result{margin:10px 0}
+.achievement-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.achievement{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #30465a;border-radius:10px;background:#101b29}
+.achievement>span{font-size:16px;color:#8293a8;font-weight:950}
+.achievement.earned{border-color:#38775f;background:#142b28}
+.achievement.earned>span{color:#75e6ac}
+.achievement div{display:grid;gap:3px}
+.achievement strong,.challenge strong{font-size:10px}
+.achievement small,.challenge span,.challenge small{font-size:9px;color:#9dafc1}
+.challenge-list{display:grid;gap:8px}
+.challenge{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px;border:1px solid #30465a;border-radius:10px;background:#101b29}
+.challenge>div:first-child{display:grid;gap:3px}
+.progress{grid-column:1/-1;height:6px;overflow:hidden;border-radius:99px;background:#26384a}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#45d69a,#c2e98a)}
+.challenge>small{align-self:center}
+.leaderboard-row{display:flex;align-items:center;gap:11px;width:100%;margin:6px 0;padding:11px 12px;border:1px solid #2e4359;border-radius:11px;background:#142238;color:inherit;text-align:left;cursor:pointer}
+.leaderboard-row:hover{border-color:#68bd98;background:#1a302e}
+.leaderboard-rank{min-width:34px;color:#a7edca;font-weight:950}
+.leaderboard-name{display:grid;gap:2px;min-width:0;flex:1}
+.leaderboard-name strong{font-size:11px}
+.leaderboard-name small{font-size:9px;color:#9dafc1}
+.leaderboard-row>strong{font-size:12px;color:#a7edca;white-space:nowrap}
+.admin-ops{margin-top:18px;padding-top:15px;border-top:1px solid #30485a}
+.admin-ops .bettop{align-items:center}
+.admin-ops h3,.admin-ops h4{margin:0 0 8px;font-size:13px}
+.admin-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+.admin-metric{display:grid;gap:4px;padding:10px 7px;border:1px solid #30465a;border-radius:10px;background:#101b29;text-align:center}
+.admin-metric strong{font-size:20px;color:#8de9be}
+.admin-metric span{font-size:9px;color:#9dafc1}
+.admin-request button{flex:0 0 auto;padding:7px 9px;font-size:10px}
+#matchCategoryFilter{appearance:auto}
+.match-details{margin-top:10px;padding-top:9px;border-top:1px solid #2c4055;color:#a9b8c9;font-size:10px}
+.match-details summary{cursor:pointer;font-weight:800;color:#a4e9c9}
+@media(max-width:760px){
+ .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-columns{grid-template-columns:1fr}
+ .dashboard-actions{display:grid;grid-template-columns:1fr 1fr}
+ .dashboard-actions .btn{width:100%}
+ .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .achievement-list{grid-template-columns:1fr}
+ .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .activity-item{align-items:flex-start;flex-direction:column}
+ .activity-meta{display:flex;justify-items:start;align-items:center;width:100%;justify-content:space-between}
+ .profile-search{align-items:stretch}
+ .admin-request{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.leaderboard-row{transition:none}}
