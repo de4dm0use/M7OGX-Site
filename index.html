@@ -150,7 +150,7 @@ const dateFor=offset=>{const d=new Date(today);d.setUTCDate(d.getUTCDate()+offse
 const dates=[dateFor(-1),dateFor(0)];
 const fetched=[];
 for(const date of dates){
-const url='https://live2sport.com/api/v1/matches?sport=darts&date='+encodeURIComponent(date)+'&limit=250';
+const url='https://nvgnvpekbuecsrnqtnjm.supabase.co/functions/v1/darts-live-feed?date='+encodeURIComponent(date);
 let response;
 for(let attempt=0;attempt<3;attempt++){
 const wait=Math.max(0,5000-(Date.now()-lastLive2SportRequestAt));
