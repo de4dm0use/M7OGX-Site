@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="Perez Darts virtual-only odds simulator. No real money."><title>Perez Darts | Virtual Simulator</title>
 <style>
 :root{color-scheme:dark;--bg:#0c1017;--panel:#151c27;--panel2:#1c2634;--line:#2b394c;--muted:#9aa9bb;--text:#f3f6fa;--green:#45d69a;--gold:#f3c969;--red:#ff7777}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26364b 0,#0c1017 55%);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1080px;margin:auto;padding:20px}.notice{border:1px solid #8d6c2c;background:#332a18;color:#ffe2a0;border-radius:12px;padding:12px 15px;text-align:center;font-weight:900;letter-spacing:.04em}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}.brand{font-size:23px;font-weight:900;letter-spacing:.04em}.brand span{color:var(--green)}.tag{font-size:11px;color:var(--muted);letter-spacing:.14em}.balance{background:linear-gradient(135deg,#183c35,#172a30);border:1px solid #286b58;border-radius:16px;padding:16px 20px;min-width:175px}.balance small{color:#a6cdbf}.balance strong{display:block;font-size:30px;color:var(--green);font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:18px}.panel{background:rgba(21,28,39,.96);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 12px 30px #0002}.panel h2{margin:0 0 12px;font-size:18px}.muted{color:var(--muted)}.small{font-size:12px}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input{width:100%;background:#0e141d;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 11px;outline:none}.field input:focus{border-color:var(--green)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:800;background:var(--green);color:#09251c}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.btn:disabled{opacity:.4;cursor:not-allowed}.selection{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111923;border:1px solid var(--line);padding:12px;border-radius:10px;margin:8px 0}.badge{display:inline-block;border:1px solid #397b68;color:#9ceacb;background:#17352d;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:900;letter-spacing:.08em}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tabs button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:99px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.bet{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}.bet.match-card{background:linear-gradient(135deg,#192434,#121a25)}.bet.match-card.active{border-color:var(--green);box-shadow:0 0 0 1px #45d69a44}.match-title{font-size:15px;font-weight:850}.pick-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.pick{display:flex;flex-direction:column;gap:4px;align-items:center;background:#101923;border:1px solid var(--line);border-radius:11px;padding:12px 7px;color:var(--text)}.pick strong{font-size:18px;color:var(--green)}.pick span{font-size:11px;color:var(--muted)}.pick.selected{border-color:var(--green);background:#17352d}.hint{background:#111923;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:12px;margin:10px 0}.bettop{display:flex;justify-content:space-between;gap:10px}.won{color:var(--green)}.lost{color:var(--red)}footer{color:var(--muted);font-size:12px;text-align:center;padding:15px 0 30px}a{color:#9ceacb}@media(max-width:760px){.grid{grid-template-columns:1fr}.header{align-items:flex-start;flex-direction:row;flex-wrap:wrap}.balance{width:100%}.wrap{padding:10px}.row{grid-template-columns:1fr}.panel{padding:13px;border-radius:13px}.brand{font-size:20px}.notice{font-size:11px;padding:10px}.match-tools{position:sticky;top:0;z-index:5;background:#151c27;padding:8px 0 10px}.match-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.match-tab{padding:10px 5px;font-size:12px}.match-search{font-size:16px;padding:12px}.match-card{padding:12px}.pick-row{gap:6px}.pick{padding:10px 5px;min-width:0}.pick strong{font-size:16px}.match-pager .btn{padding:10px 12px}.match-pager{position:sticky;bottom:0;background:#151c27;padding:10px 0}.adminPanelToggle{margin-left:auto}}.match-tools{display:grid;gap:9px;margin:16px 0 8px}.match-tabs{display:flex;gap:8px;flex-wrap:wrap}.match-tab{border:1px solid var(--line);background:#101923;color:var(--muted);border-radius:10px;padding:9px 15px;font-weight:800}.match-tab.active{background:#17352d;border-color:var(--green);color:var(--green)}.match-tab span{display:inline-block;margin-left:5px;background:#263446;border-radius:20px;padding:1px 7px;font-size:11px}.match-search{width:100%;background:#0e141d;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;outline:none}.match-search:focus{border-color:var(--green)}.match-summary{font-size:12px;color:var(--muted);margin:8px 0}.match-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.match-card{margin:9px 0}.match-card .match-title{font-size:15px}.match-card .badge{white-space:nowrap}.match-score{font-weight:900;color:var(--gold)}
-</style><link rel="stylesheet" href="css/darts-dashboard.css?v=20261216-4"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><div class="wrap">
+</style><link rel="stylesheet" href="css/darts-dashboard.css?v=20261216-5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><div class="wrap">
 <div class="notice">VIRTUAL SIMULATOR ONLY — NO REAL MONEY, DEPOSITS, WITHDRAWALS OR CASH PRIZES.</div>
 <header class="header"><div><div class="brand">PEREZ <span>DARTS</span></div><div class="tag">DARTS ODDS • PREDICTIONS • VIRTUAL BANKROLL</div></div><button class="btn secondary" id="accountPanelToggle" type="button">Log in / Sign up</button><button class="btn secondary" id="adminPanelToggle" style="display:none">Admin panel</button><div class="balance"><small>AVAILABLE VIRTUAL BALANCE</small><strong id="balance">£10.00</strong></div></header>
 <div class="app-tabs" role="tablist" aria-label="Perez Darts pages">
@@ -121,36 +121,46 @@ $('matchPrev').disabled=matchPage===0;
 $('matchNext').disabled=matchPage>=pages-1;
 syncPickSelectionUI()
 }
- function normalizeMatch(m){const score=m.score||{};const liveScore=score.live??score.final??null;const scoreTextValue=liveScore==null?'':scoreText(liveScore);return {...m,_scoreText:scoreTextValue,_finalPair:scorePair(score.final),_status:String(m.status||'unknown').toLowerCase()}}
+ function normalizeMatch(m){const score=m.score||{};const liveScore=score.live??score.final??null;const scoreTextValue=liveScore==null?'':scoreText(liveScore);const status=String(m.status||'unknown').toLowerCase();return {...m,_scoreText:scoreTextValue,_finalPair:scorePair(score.final??(status==='finished'?score.live:null)),_status:status}}
  async function autoSettleFinishedMatches(matches){if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com')return false;let changed=false;for(const m of matches){if(m._status!=='finished'||!m._finalPair)continue;const id=String(m.id||m.match_id||matchEvent(m));if(autoSettledMatchIds.has(id))continue;const [homeScore,awayScore]=m._finalPair;if(homeScore===awayScore)continue;autoSettledMatchIds.add(id);const winner=homeScore>awayScore?(m.home_team||m.homeTeam):(m.away_team||m.awayTeam);if(!winner)continue;try{const {error}=await sb.rpc('admin_settle_match',{p_event:matchEvent(m),p_result_code:'WIN:'+winner});if(error){const message=String(error.message||error);if(!/not found among pending bets|no pending bets|already settled/i.test(message))autoSettledMatchIds.delete(id);continue}changed=true}catch(e){autoSettledMatchIds.delete(id)}}if(changed){await refreshAccount();await loadLeaderboard()}return changed}
  
 async function loadDarts(){
 if(isLoadingDarts)return;
 isLoadingDarts=true;
-$('apiStatus').textContent='Fetching fixtures and live scores…';
+$('apiStatus').textContent='Fetching today’s and yesterday’s darts fixtures and results…';
 $('loadDarts').disabled=true;
 try{
 const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
 const part=k=>parts.find(p=>p.type===k)?.value||'';
-const date=part('year')+'-'+part('month')+'-'+part('day');
-const url='https://live2sport.com/api/v1/matches?sport=darts&date='+date+'&limit=100';
+const today=new Date(Date.UTC(Number(part('year')),Number(part('month'))-1,Number(part('day'))));
+const dateFor=offset=>{const d=new Date(today);d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
+const dates=[dateFor(-1),dateFor(0)];
+const responses=await Promise.all(dates.map(async date=>{
+const url='https://live2sport.com/api/v1/matches?sport=darts&date='+date+'&limit=250';
 const response=await fetch(url,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
-if(!response.ok)throw new Error('Feed returned HTTP '+response.status);
+if(!response.ok)throw new Error('Feed returned HTTP '+response.status+' for '+date);
 const payload=await response.json();
 if(payload.ok===false||payload.error)throw new Error(payload.message||payload.error||'The sports feed reported an error.');
 const raw=Array.isArray(payload.matches)?payload.matches:Array.isArray(payload.data)?payload.data:Array.isArray(payload)?payload:[];
-const matches=raw.map(normalizeMatch);
-allDartsMatches=matches;
+return raw.map(normalizeMatch);
+}));
+const byId=new Map();
+responses.flat().forEach(m=>{
+const id=String(m.id||m.match_id||matchEvent(m));
+const old=byId.get(id);
+if(!old||(!old._finalPair&&m._finalPair)||old._status!=='finished'&&m._status==='finished')byId.set(id,m);
+});
+allDartsMatches=Array.from(byId.values());
 lastDartsFetch=Date.now();
-const live=matches.filter(m=>m._status==='live');
-const upcoming=matches.filter(m=>['prematch','scheduled','upcoming'].includes(m._status));
-const finished=matches.filter(m=>m._status==='finished');
+const live=allDartsMatches.filter(m=>m._status==='live');
+const upcoming=allDartsMatches.filter(m=>['prematch','scheduled','upcoming'].includes(m._status));
+const finished=allDartsMatches.filter(m=>m._status==='finished');
 renderMatchBrowser();
-const settled=await autoSettleFinishedMatches(matches);
-$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(settled?' · Finished-match bets auto-settled.':'');
+const settled=await autoSettleFinishedMatches(allDartsMatches);
+$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · today + yesterday · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(settled?' · Finished-match bets auto-settled.':'')+(currentUser&&String(currentUser.email||'').toLowerCase()==='oscar.whetton@icloud.com'?'':' · Admin login required for automatic settlement.');
 }catch(e){
 $('apiStatus').textContent='Live feed error: '+e.message;
-$('matchList').innerHTML='<div class="empty">Could not reach the live match feed. Check your connection and retry.</div>';
+$('matchList').innerHTML='<div class="empty">Could not refresh match results. '+esc(e.message)+'</div>';
 }finally{
 isLoadingDarts=false;
 lastDartsFetch=Date.now();
