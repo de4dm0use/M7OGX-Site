@@ -38,3 +38,4 @@ jobs:
         run: |
           supabase functions deploy send-darts-result-email --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
           supabase functions deploy result-decision --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
+          supabase functions deploy darts-live-feed --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
