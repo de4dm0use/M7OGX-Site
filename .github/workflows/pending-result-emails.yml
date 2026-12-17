@@ -23,11 +23,19 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "::error::Missing GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY" && exit 1)
-          response=$(curl --fail-with-body --silent --show-error \
+          response=$(curl --silent --show-error --write-out '\nHTTP_STATUS:%{http_code}' \
             --request POST "$SUPABASE_URL/functions/v1/send-darts-result-email" \
             --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             --header "Content-Type: application/json" \
             --data '{}')
-          echo "$response" | jq .
-          echo "$response" | jq -e '(.failed | length) == 0 and (.error == null)' >/dev/null
+          http_status="${response##*HTTP_STATUS:}"
+          body="${response%$'\n'HTTP_STATUS:*}"
+          echo "Supabase HTTP status: $http_status"
+          echo "Supabase response:"
+          echo "$body" | jq . 2>/dev/null || echo "$body"
+          if [ "$http_status" -ge 400 ]; then
+            echo "::error::Supabase rejected the request (HTTP $http_status)"
+            exit 1
+          fi
+          echo "$body" | jq -e '(.failed | length) == 0 and (.error == null)' >/dev/null
