@@ -31,7 +31,7 @@ document.getElementById("confirm").addEventListener("click",async()=>{
   const response=await fetch(location.pathname,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,result})});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"Could not settle this match.");
-  document.querySelector("main").innerHTML="<h1>Result confirmed</h1><p>"+String(data.event||"Match")+"</p><div class='choice'>Winner: "+String(data.winner||"")+"</div><p>"+Number(data.bets_settled||0)+" virtual bets settled. You can close this page.</p>";
+  const main=document.querySelector("main");main.replaceChildren();const heading=document.createElement("h1");heading.textContent="Result confirmed";const match=document.createElement("p");match.textContent=String(data.event||"Match");const winner=document.createElement("div");winner.className="choice";winner.textContent="Winner: "+String(data.winner||"");const settled=document.createElement("p");settled.textContent=Number(data.bets_settled||0)+" virtual bets settled. You can close this page.";main.append(heading,match,winner,settled);
  }catch(error){status.textContent=error.message;button.disabled=false;}
 });
 </script></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
