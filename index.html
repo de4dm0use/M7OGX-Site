@@ -122,7 +122,34 @@ $('matchNext').disabled=matchPage>=pages-1;
 syncPickSelectionUI()
 }
  function normalizeMatch(m){const score=m.score||{};const liveScore=score.live??score.final??null;const scoreTextValue=liveScore==null?'':scoreText(liveScore);const status=String(m.status||'unknown').toLowerCase();return {...m,_scoreText:scoreTextValue,_finalPair:scorePair(score.final??(status==='finished'?score.live:null)),_status:status}}
- async function autoSettleFinishedMatches(matches){if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com')return false;let changed=false;for(const m of matches){if(m._status!=='finished'||!m._finalPair)continue;const id=String(m.id||m.match_id||matchEvent(m));if(autoSettledMatchIds.has(id))continue;const [homeScore,awayScore]=m._finalPair;if(homeScore===awayScore)continue;autoSettledMatchIds.add(id);const winner=homeScore>awayScore?(m.home_team||m.homeTeam):(m.away_team||m.awayTeam);if(!winner)continue;try{const {error}=await sb.rpc('admin_settle_match',{p_event:matchEvent(m),p_result_code:'WIN:'+winner});if(error){const message=String(error.message||error);if(!/not found among pending bets|no pending bets|already settled/i.test(message))autoSettledMatchIds.delete(id);continue}changed=true}catch(e){autoSettledMatchIds.delete(id)}}if(changed){await refreshAccount();await loadLeaderboard()}return changed}
+ let lastPendingSweep=0;
+async function fetchPendingMatchResults(){
+if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com')return {matches:[],pending:0,attempted:0};
+if(Date.now()-lastPendingSweep<300000)return {matches:[],pending:0,attempted:0,cached:true};
+const {data,error}=await sb.from('virtual_bets').select('event,created_at').eq('status','Pending');
+if(error)throw error;
+const events=[...new Set((data||[]).map(b=>String(b.event||'').trim()).filter(Boolean))];
+if(!events.length){lastPendingSweep=Date.now();return {matches:[],pending:0,attempted:0}};
+const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+const part=k=>parts.find(p=>p.type===k)?.value||'';
+const today=new Date(Date.UTC(Number(part('year')),Number(part('month'))-1,Number(part('day'))));
+const dateFor=offset=>{const d=new Date(today);d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
+const dates=Array.from({length:17},(_,i)=>dateFor(i-14));
+const batches=await Promise.all(dates.map(async date=>{
+try{
+const response=await fetch('https://live2sport.com/api/v1/matches?sport=darts&date='+date+'&limit=250',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+if(!response.ok)return [];
+const payload=await response.json();
+if(payload.ok===false||payload.error)return [];
+const raw=Array.isArray(payload.matches)?payload.matches:Array.isArray(payload.data)?payload.data:Array.isArray(payload)?payload:[];
+return raw.map(normalizeMatch);
+}catch(e){return []}
+}));
+const candidates=batches.flat().filter(m=>events.some(event=>event.toLowerCase()===matchEvent(m).toLowerCase()));
+lastPendingSweep=Date.now();
+return {matches:candidates,pending:events.length,attempted:dates.length};
+}
+async function autoSettleFinishedMatches(matches){if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com')return false;let changed=false;for(const m of matches){if(m._status!=='finished'||!m._finalPair)continue;const id=String(m.id||m.match_id||matchEvent(m));if(autoSettledMatchIds.has(id))continue;const [homeScore,awayScore]=m._finalPair;if(homeScore===awayScore)continue;autoSettledMatchIds.add(id);const winner=homeScore>awayScore?(m.home_team||m.homeTeam):(m.away_team||m.awayTeam);if(!winner)continue;try{const {error}=await sb.rpc('admin_settle_match',{p_event:matchEvent(m),p_result_code:'WIN:'+winner});if(error){const message=String(error.message||error);if(!/not found among pending bets|no pending bets|already settled/i.test(message))autoSettledMatchIds.delete(id);continue}changed=true}catch(e){autoSettledMatchIds.delete(id)}}if(changed){await refreshAccount();await loadLeaderboard()}return changed}
  
 async function loadDarts(){
 if(isLoadingDarts)return;
@@ -156,8 +183,11 @@ const live=allDartsMatches.filter(m=>m._status==='live');
 const upcoming=allDartsMatches.filter(m=>['prematch','scheduled','upcoming'].includes(m._status));
 const finished=allDartsMatches.filter(m=>m._status==='finished');
 renderMatchBrowser();
-const settled=await autoSettleFinishedMatches(allDartsMatches);
-$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · today + yesterday · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(settled?' · Finished-match bets auto-settled.':'')+(currentUser&&String(currentUser.email||'').toLowerCase()==='oscar.whetton@icloud.com'?'':' · Admin login required for automatic settlement.');
+let sweep={matches:[],pending:0,attempted:0};
+if(currentUser&&String(currentUser.email||'').toLowerCase()==='oscar.whetton@icloud.com')sweep=await fetchPendingMatchResults();
+const settlementPool=[...new Map([...allDartsMatches,...sweep.matches].map(m=>[String(m.id||m.match_id||matchEvent(m)),m])).values()];
+const settled=await autoSettleFinishedMatches(settlementPool);
+$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · today + yesterday · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(sweep.pending?' · Checked '+sweep.pending+' pending match names across '+sweep.attempted+' archive dates.':'')+(settled?' · Finished-match bets auto-settled.':'')+(currentUser&&String(currentUser.email||'').toLowerCase()==='oscar.whetton@icloud.com'?'':' · Admin login required for automatic settlement.');
 }catch(e){
 $('apiStatus').textContent='Live feed error: '+e.message;
 $('matchList').innerHTML='<div class="empty">Could not refresh match results. '+esc(e.message)+'</div>';
