@@ -17,7 +17,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "GET") return reply({ ok: false, error: "Method not allowed" }, 405, false);
   const url = new URL(req.url);
   const date = url.searchParams.get("date") || new Date().toISOString().slice(0, 10);
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return reply({ ok: false, error: "Invalid date. Use YYYY-MM-DD." }, 400, false);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return reply({ ok: false, error: "Invalid date. Use YYYY-MM-DD." }, 400, false);
   const providers = ["https://live2sport.com/api/v1/matches", "https://tvevents.org/api/v1/matches"];
   const failures: string[] = [];
   for (const base of providers) {
