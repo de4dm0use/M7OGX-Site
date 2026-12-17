@@ -56,10 +56,10 @@ def send_email(subject, body):
 
 
 def send_result_email(code, event, selections):
-    players = re.split(r"\\s+vs\\s+", event, maxsplit=1, flags=re.IGNORECASE)
+    players = re.split(r"\s+vs\s+", event, maxsplit=1, flags=re.IGNORECASE)
     if len(players) != 2:
         raise RuntimeError("Could not identify both players in the match name.")
-    first = re.sub(r"^.*[·:]\\s*", "", players[0]).strip()
+    first = re.sub(r"^.*[·:]\s*", "", players[0]).strip()
     second = players[1].strip()
     if not first or not second:
         raise RuntimeError("Could not identify both players in the match name.")
