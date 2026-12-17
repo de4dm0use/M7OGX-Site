@@ -39,29 +39,23 @@ GitHub Pages serves `index.html` directly. A push to `main` triggers the Pages d
 ## Player usernames
 Signed-in players can change their public leaderboard username from **Account & Codes**. Usernames must be 3–20 characters and use letters, numbers, underscores or hyphens. Names are unique regardless of letter case.
 
-## Hourly result checks and email replies
+## Automatic result checks and admin email buttons
 
-The hourly GitHub Actions worker checks pending virtual bets against the Live2Sport results feed. A separate GitHub Actions worker checks for pending administrator result requests every five minutes and asks Supabase to send them through Resend. Reply to the email with just:
-- `WIN` — the first named player beat the second.
-- `LOSE` — the second named player beat the first.
+The hourly GitHub Actions worker checks pending virtual bets against the Live2Sport results feed. When a match still needs an administrator decision, a separate five-minute worker asks Supabase to send an email through Resend.
 
-Resend inbound email forwards the reply to a second Supabase Edge Function. It checks the sender, the one-use match code in the subject and the first line of the reply before settling virtual bets. The Apps Script setup is no longer used.
+Each email contains **WIN** and **LOSE** buttons. Clicking a choice opens a confirmation page; the administrator must press **Confirm result** before any virtual bets are settled. This extra confirmation prevents email security scanners from accidentally settling a match. Links are random, single-use, and expire after seven days.
 
 ### Resend setup
 
-1. Create a Resend account and create an API key.
-2. In Resend, open **Emails → Receiving** and copy your team's Resend inbound address (it ends in `.resend.app`). This is the address replies will be sent to.
-3. In Resend, create a webhook for the **email.received** event. Set its endpoint to:
-   `https://nvgnvpekbuecsrnqtnjm.supabase.co/functions/v1/receive-darts-result-email`
-4. Copy the webhook signing secret (`whsec_...`).
-5. In **Supabase → Edge Functions → Secrets**, add:
+1. Create a Resend account and an API key with permission to send emails.
+2. Verify the email address you will send notifications to, if Resend's test sender requires it.
+3. In **Supabase → Edge Functions → Secrets**, add:
    - `RESEND_API_KEY`: your Resend API key
-   - `RESEND_WEBHOOK_SECRET`: the Resend webhook signing secret
-   - `ADMIN_EMAIL`: the email address that should receive and reply to result requests
-   - `RESULT_EMAIL_FROM`: for initial testing, `Perez Darts <onboarding@resend.dev>`. Resend's test sender is restricted to your verified Resend account email. To send to another address, verify a sending domain and use an address on that domain.
-   - `RESULT_EMAIL_REPLY_TO`: the inbound address copied in step 2
-6. The Supabase workflow deploys both Edge Functions automatically when their files change. It also deploys the functions on the next push to `main`.
-7. The five-minute email worker calls the sender function automatically. To test immediately, run **Actions → Send pending darts result emails → Run workflow**.
-8. When the result email arrives, reply with `WIN` or `LOSE` as the first line. The webhook applies the result to the pending virtual bets.
+   - `ADMIN_EMAIL`: the address that should receive result notifications
+   - `RESULT_EMAIL_FROM`: for initial testing, `Perez Darts <onboarding@resend.dev>`. Resend's test sender is restricted to your verified Resend account email. To send to other recipients, verify a sending domain and use an address on that domain.
+4. The existing GitHub Actions workflow deploys the database migration and the `send-darts-result-email` and `result-decision` Edge Functions when changes are pushed to `main`.
+5. The five-minute email worker runs automatically. To test immediately, use **Actions → Send pending darts result emails → Run workflow** when at least one match has pending virtual bets.
+
+**No inbound email, custom domain for receiving, reply-to address, or Resend webhook is needed.** The old inbound-reply function is no longer part of the workflow.
 
 The existing GitHub Actions secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are still used by the hourly worker. Do not add your Resend API key or webhook secret to browser code, and never paste any secret into chat or commit it to GitHub.
