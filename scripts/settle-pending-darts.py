@@ -56,9 +56,13 @@ def send_email(subject, body):
 
 
 def send_result_email(code, event, selections):
-    if len(selections) < 2:
-        raise RuntimeError("Match does not have two player selections.")
-    first, second = selections[0], selections[1]
+    players = re.split(r"\\s+vs\\s+", event, maxsplit=1, flags=re.IGNORECASE)
+    if len(players) != 2:
+        raise RuntimeError("Could not identify both players in the match name.")
+    first = re.sub(r"^.*[·:]\\s*", "", players[0]).strip()
+    second = players[1].strip()
+    if not first or not second:
+        raise RuntimeError("Could not identify both players in the match name.")
     subject = f"[Perez Darts Result: {code}] {event}"
     body = (
         "Perez Darts needs you to confirm this match result.\n\n"
@@ -143,27 +147,10 @@ def process_email_replies():
                 mailbox.store(message_id, "+FLAGS", "\\Seen")
                 continue
 
-            query = urllib.parse.urlencode({
-                "code": "eq." + code,
-                "status": "eq.Pending",
-                "select": "event,selections"
-            })
-            rows = request(BASE + "/rest/v1/admin_sms_result_requests?" + query)
-            if not rows:
-                print(f"Reply {code} ignored: request is missing, expired or already settled.")
-                mailbox.store(message_id, "+FLAGS", "\\Seen")
-                continue
-            selections = rows[0].get("selections") or []
-            if len(selections) < 2:
-                print(f"Reply {code} ignored: match has fewer than two selections.")
-                mailbox.store(message_id, "+FLAGS", "\\Seen")
-                continue
-            # WIN means selections[0] beat selections[1]; LOSE means selections[1] won.
-            result_code = "WIN:" + selections[0] if result_word == "WIN" else "LOSE:" + selections[1]
             try:
-                result = request(BASE + "/rest/v1/rpc/settle_pending_match_from_sms",
-                                 "POST", {"p_code": code, "p_result_code": result_code})
-                print(f"Email reply {result_word} applied to {rows[0]['event']}: "
+                result = request(BASE + "/rest/v1/rpc/settle_pending_match_from_email",
+                                 "POST", {"p_code": code, "p_result": result_word})
+                print(f"Email reply {result_word} applied to {result.get('event', 'match')}: "
                       f"{result.get('bets_settled', 0)} virtual bets settled.")
             except Exception as exc:
                 print(f"Could not apply email reply {code}: {exc}")
