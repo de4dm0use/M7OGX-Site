@@ -35,3 +35,30 @@ The workflow uses the Supabase CLI and applies only migrations not already recor
 
 ## Deploy
 GitHub Pages serves `index.html` directly. A push to `main` triggers the Pages deployment workflow.
+
+## Player usernames
+Signed-in players can change their public leaderboard username from **Account & Codes**. Usernames must be 3–20 characters and use letters, numbers, underscores or hyphens. Names are unique regardless of letter case.
+
+## Optional two-way SMS result settlement
+The hourly settlement worker can send one SMS for each match that still has pending virtual bets after the automatic feed check. Reply to the SMS with:
+- `WIN CODE Player Name` — mark that player as the winner.
+- `LOSE CODE Player Name` — mark that player as the loser (the other selected player is treated as the winner).
+- `HELP` — receive the reply format again.
+
+Each request has a one-use code that expires after seven days. Only the configured administrator phone number can reply, and the Supabase webhook verifies Twilio's request signature. Result replies settle virtual bets only.
+
+Configure these GitHub Actions repository secrets:
+- `SUPABASE_URL`: this project's Supabase URL
+- `SUPABASE_SERVICE_ROLE_KEY`: Supabase service-role key (server-side only)
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_AUTH_TOKEN`
+- `TWILIO_FROM_NUMBER`: Twilio number enabled for SMS, in E.164 format
+- `ADMIN_PHONE_NUMBER`: administrator's receiving phone number, in E.164 format
+
+The existing `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_ID` secrets are also required for migrations and Edge Function deployment. After adding the SMS secrets, run **Actions → Deploy Supabase migrations → Run workflow** so the webhook secrets are copied securely to Supabase.
+
+In Twilio Console, set the phone number's **A message comes in** webhook to:
+`https://nvgnvpekbuecsrnqtnjm.supabase.co/functions/v1/sms-result-webhook`
+using **HTTP POST**.
+
+Never commit or paste service-role keys or Twilio credentials into browser code or chat. SMS is optional; without the Twilio secrets the normal automatic settlement continues and SMS alerts are skipped.
