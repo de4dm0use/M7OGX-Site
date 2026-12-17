@@ -41,7 +41,7 @@ Signed-in players can change their public leaderboard username from **Account & 
 
 ## Hourly result checks and email replies
 
-The hourly GitHub Actions worker checks pending virtual bets against the Live2Sport results feed. Any unresolved matches are sent to the administrator through a Supabase Edge Function using Resend. Reply to the email with just:
+The hourly GitHub Actions worker checks pending virtual bets against the Live2Sport results feed. A separate GitHub Actions worker checks for pending administrator result requests every five minutes and asks Supabase to send them through Resend. Reply to the email with just:
 - `WIN` — the first named player beat the second.
 - `LOSE` — the second named player beat the first.
 
@@ -61,7 +61,7 @@ Resend inbound email forwards the reply to a second Supabase Edge Function. It c
    - `RESULT_EMAIL_FROM`: for initial testing, `Perez Darts <onboarding@resend.dev>`. Resend's test sender is restricted to your verified Resend account email. To send to another address, verify a sending domain and use an address on that domain.
    - `RESULT_EMAIL_REPLY_TO`: the inbound address copied in step 2
 6. The Supabase workflow deploys both Edge Functions automatically when their files change. It also deploys the functions on the next push to `main`.
-7. The hourly result worker calls the sender function automatically. To test sooner, run **Actions → Hourly unattended darts settlement → Run workflow**.
+7. The five-minute email worker calls the sender function automatically. To test immediately, run **Actions → Send pending darts result emails → Run workflow**.
 8. When the result email arrives, reply with `WIN` or `LOSE` as the first line. The webhook applies the result to the pending virtual bets.
 
 The existing GitHub Actions secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are still used by the hourly worker. Do not add your Resend API key or webhook secret to browser code, and never paste any secret into chat or commit it to GitHub.
