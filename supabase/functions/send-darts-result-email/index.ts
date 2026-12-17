@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { "Authorization": "Bearer " + resendKey, "Content-Type": "application/json" },
+        headers: { "Authorization": "Bearer " + resendKey, "Content-Type": "application/json", "Idempotency-Key": "perez-darts-result-" + code },
         body: JSON.stringify({ from, to: [adminEmail], reply_to: [replyTo], subject, text })
       });
       const result = await response.json();
