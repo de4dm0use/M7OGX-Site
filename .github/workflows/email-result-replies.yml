@@ -1,0 +1,30 @@
+name: Check darts result email replies
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: darts-email-replies
+  cancel-in-progress: false
+
+jobs:
+  replies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Process WIN or LOSE email replies
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ICLOUD_EMAIL_ADDRESS: ${{ secrets.ICLOUD_EMAIL_ADDRESS }}
+          ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
+        run: |
+          test -n "$SUPABASE_URL" || (echo "Missing GitHub Actions secret SUPABASE_URL" && exit 1)
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "Missing GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY" && exit 1)
+          python3 scripts/settle-pending-darts.py --email-replies-only
