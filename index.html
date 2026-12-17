@@ -64,7 +64,7 @@ tabButtons[next].focus();
 });
 setAppTab('matches');
 }
-const KEY='perezDartsMarketsV2',SUPABASE_URL='https://nvgnvpekbuecsrnqtnjm.supabase.co',SUPABASE_KEY='sb_publishable_Dgur9htxDQifvrZXXb2T3Q_LyKZbMgL',sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let state=load(),selected=null,currentUser=null,pendingResultRequests={},allDartsMatches=[],matchView='live',matchPage=0,autoSettledMatchIds=new Set(),isLoadingDarts=false,isLoadingStream=false,lastDartsFetch=0,lastStreamFetch=0,currentSharedStream=null,currentStreamKey='';
+const KEY='perezDartsMarketsV2',SUPABASE_URL='https://nvgnvpekbuecsrnqtnjm.supabase.co',SUPABASE_KEY='sb_publishable_Dgur9htxDQifvrZXXb2T3Q_LyKZbMgL',sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let state=load(),selected=null,currentUser=null,pendingResultRequests={},allDartsMatches=[],lastLive2SportRequestAt=0,matchView='live',matchPage=0,autoSettledMatchIds=new Set(),isLoadingDarts=false,isLoadingStream=false,lastDartsFetch=0,lastStreamFetch=0,currentSharedStream=null,currentStreamKey='';
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.markets))return{balance:10,markets:s.markets,bets:[]}}catch(e){}return{balance:10,markets:[],bets:[]}}
 function saveMarkets(){localStorage.setItem(KEY,JSON.stringify({markets:state.markets}));render()}
 function money(n){return '£'+Number(n||0).toFixed(2)}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -130,32 +130,17 @@ if(Date.now()-lastPendingSweep<300000)return {matches:[],pending:0,attempted:0,c
 const {data,error}=await sb.from('virtual_bets').select('event,created_at').eq('status','Pending');
 if(error)throw error;
 const events=[...new Set((data||[]).map(b=>String(b.event||'').trim()).filter(Boolean))];
-if(!events.length){lastPendingSweep=Date.now();return {matches:[],pending:0,attempted:0}};
-const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-const part=k=>parts.find(p=>p.type===k)?.value||'';
-const today=new Date(Date.UTC(Number(part('year')),Number(part('month'))-1,Number(part('day'))));
-const dateFor=offset=>{const d=new Date(today);d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
-const dates=Array.from({length:17},(_,i)=>dateFor(i-14));
-const batches=await Promise.all(dates.map(async date=>{
-try{
-const response=await fetch('https://live2sport.com/api/v1/matches?sport=darts&date='+date+'&limit=250',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
-if(!response.ok)return [];
-const payload=await response.json();
-if(payload.ok===false||payload.error)return [];
-const raw=Array.isArray(payload.matches)?payload.matches:Array.isArray(payload.data)?payload.data:Array.isArray(payload)?payload:[];
-return raw.map(normalizeMatch);
-}catch(e){return []}
-}));
-const candidates=batches.flat().filter(m=>events.some(event=>event.toLowerCase()===matchEvent(m).toLowerCase()));
 lastPendingSweep=Date.now();
-return {matches:candidates,pending:events.length,attempted:dates.length};
+if(!events.length)return {matches:[],pending:0,attempted:0};
+const candidates=allDartsMatches.filter(m=>events.some(event=>event.toLowerCase()===matchEvent(m).toLowerCase()));
+return {matches:candidates,pending:events.length,attempted:0};
 }
 async function autoSettleFinishedMatches(matches){if(!currentUser||String(currentUser.email||'').toLowerCase()!=='oscar.whetton@icloud.com')return false;let changed=false;for(const m of matches){if(m._status!=='finished'||!m._finalPair)continue;const id=String(m.id||m.match_id||matchEvent(m));if(autoSettledMatchIds.has(id))continue;const [homeScore,awayScore]=m._finalPair;if(homeScore===awayScore)continue;autoSettledMatchIds.add(id);const winner=homeScore>awayScore?(m.home_team||m.homeTeam):(m.away_team||m.awayTeam);if(!winner)continue;try{const {error}=await sb.rpc('admin_settle_match',{p_event:matchEvent(m),p_result_code:'WIN:'+winner});if(error){const message=String(error.message||error);if(!/not found among pending bets|no pending bets|already settled/i.test(message))autoSettledMatchIds.delete(id);continue}changed=true}catch(e){autoSettledMatchIds.delete(id)}}if(changed){await refreshAccount();await loadLeaderboard()}return changed}
  
 async function loadDarts(){
 if(isLoadingDarts)return;
 isLoadingDarts=true;
-$('apiStatus').textContent='Fetching today’s and yesterday’s darts fixtures and results…';
+$('apiStatus').textContent='Fetching darts fixtures and results…';
 $('loadDarts').disabled=true;
 try{
 const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -163,17 +148,34 @@ const part=k=>parts.find(p=>p.type===k)?.value||'';
 const today=new Date(Date.UTC(Number(part('year')),Number(part('month'))-1,Number(part('day'))));
 const dateFor=offset=>{const d=new Date(today);d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
 const dates=[dateFor(-1),dateFor(0)];
-const responses=await Promise.all(dates.map(async date=>{
-const url='https://live2sport.com/api/v1/matches?sport=darts&date='+date+'&limit=250';
-const response=await fetch(url,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
-if(!response.ok)throw new Error('Feed returned HTTP '+response.status+' for '+date);
-const payload=await response.json();
-if(payload.ok===false||payload.error)throw new Error(payload.message||payload.error||'The sports feed reported an error.');
-const raw=Array.isArray(payload.matches)?payload.matches:Array.isArray(payload.data)?payload.data:Array.isArray(payload)?payload:[];
-return raw.map(normalizeMatch);
-}));
+const fetched=[];
+for(const date of dates){
+const url='https://live2sport.com/api/v1/matches?sport=darts&date='+encodeURIComponent(date)+'&limit=250';
+let response;
+for(let attempt=0;attempt<3;attempt++){
+const wait=Math.max(0,5000-(Date.now()-lastLive2SportRequestAt));
+if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+lastLive2SportRequestAt=Date.now();
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),15000);
+try{
+response=await fetch(url,{method:'GET',mode:'cors',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
+}finally{clearTimeout(timeout)}
+if(response.ok)break;
+if(![429,500,502,503,504].includes(response.status)||attempt===2)throw new Error('Live2Sport returned HTTP '+response.status+' for '+date);
+const retryAfter=Number(response.headers.get('Retry-After'));
+await new Promise(resolve=>setTimeout(resolve,Number.isFinite(retryAfter)&&retryAfter>0?Math.min(retryAfter*1000,15000):5000*(attempt+1)));
+}
+if(!response||!response.ok)throw new Error('Live2Sport did not return a successful response for '+date);
+let payload;
+try{payload=await response.json()}catch{throw new Error('Live2Sport returned invalid JSON for '+date)}
+if(payload.ok===false||payload.error)throw new Error(payload.message||payload.error||'Live2Sport reported an API error.');
+const raw=Array.isArray(payload.matches)?payload.matches:Array.isArray(payload.data)?payload.data:Array.isArray(payload)?payload:null;
+if(!raw)throw new Error('Live2Sport response format was not recognised (expected a matches array).');
+fetched.push(...raw.map(normalizeMatch));
+}
 const byId=new Map();
-responses.flat().forEach(m=>{
+[...allDartsMatches,...fetched].forEach(m=>{
 const id=String(m.id||m.match_id||matchEvent(m));
 const old=byId.get(id);
 if(!old||(!old._finalPair&&m._finalPair)||old._status!=='finished'&&m._status==='finished')byId.set(id,m);
@@ -188,13 +190,14 @@ let sweep={matches:[],pending:0,attempted:0};
 if(currentUser&&String(currentUser.email||'').toLowerCase()==='oscar.whetton@icloud.com')sweep=await fetchPendingMatchResults();
 const settlementPool=[...new Map([...allDartsMatches,...sweep.matches].map(m=>[String(m.id||m.match_id||matchEvent(m)),m])).values()];
 const settled=await autoSettleFinishedMatches(settlementPool);
-$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · today + yesterday · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(sweep.pending?' · Checked '+sweep.pending+' pending match names across '+sweep.attempted+' archive dates.':'')+(settled?' · Finished-match bets auto-settled.':'')+(currentUser&&String(currentUser.email||'').toLowerCase()==='oscar.whetton@icloud.com'?'':' · Admin login required for automatic settlement.');
+$('apiStatus').textContent='Updated '+new Date().toLocaleTimeString()+' · yesterday + today · '+live.length+' live · '+upcoming.length+' upcoming · '+finished.length+' results.'+(sweep.pending?' · Checked '+sweep.pending+' pending match names against loaded fixtures.':'')+(settled?' · Finished-match bets auto-settled.':'')+(currentUser&&String(currentUser.email||'').toLowerCase()==='oscar.whetton@icloud.com'?'':' · Admin login required for automatic settlement.');
 }catch(e){
-$('apiStatus').textContent='Live feed error: '+e.message;
-$('matchList').innerHTML='<div class="empty">Could not refresh match results. '+esc(e.message)+'</div>';
+$('apiStatus').textContent='Live feed unavailable: '+(e&&e.name==='AbortError'?'request timed out after 15 seconds':e.message||String(e))+' · Tap refresh to retry.';
+if(!allDartsMatches.length)$('matchList').innerHTML='<div class="empty">The live fixtures feed could not be reached. '+esc(e.message||String(e))+'</div>';
+else renderMatchBrowser();
 }finally{
 isLoadingDarts=false;
-lastDartsFetch=Date.now();
+if(lastDartsFetch===0)lastDartsFetch=Date.now();
 $('loadDarts').disabled=false;
 }
 }
