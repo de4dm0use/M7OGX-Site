@@ -53,12 +53,23 @@ def event_name(m):
     return (m.get("league") or "Darts") + " · " + home + " vs " + away
 
 
+def trigger_result_emails():
+    """Ask the Supabase Edge Function to email any newly pending admin result requests."""
+    try:
+        result = request(BASE + "/functions/v1/send-darts-result-email", "POST", {})
+        print("Result email dispatch:", json.dumps(result))
+    except Exception as exc:
+        # Feed settlement remains useful even if Resend is not configured yet.
+        print("Result email dispatch skipped/failed:", exc)
+
+
 def main():
     query = urllib.parse.urlencode({"status": "eq.Pending", "select": "event"})
     rows = request(BASE + "/rest/v1/virtual_bets?" + query)
     events = {str(x.get("event") or "").strip() for x in rows if x.get("event")}
     if not events:
         print("No pending bets. Nothing to settle.")
+        trigger_result_emails()
         return
 
     today = date.today()
@@ -101,6 +112,7 @@ def main():
         except Exception as exc:
             print("Settlement failed for", event, ":", exc)
     print(f"Checked {len(events)} pending match names across {len(dates)} dates; settled {settled} bets.")
+    trigger_result_emails()
 
 
 
