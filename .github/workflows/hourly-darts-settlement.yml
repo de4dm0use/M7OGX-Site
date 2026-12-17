@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hourly-darts-settlement
+  group: darts-result-settlement
   cancel-in-progress: false
 
 jobs:
