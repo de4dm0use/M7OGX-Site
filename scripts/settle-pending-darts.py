@@ -30,7 +30,7 @@ def score_pair(value):
         b = value.get("away", value.get("away_score", value.get("player2", value.get("p2", value.get("1")))))
     elif isinstance(value, str):
         import re
-        m = re.search(r"(\\d+)\\s*[-–:]\\s*(\\d+)", value)
+        m = re.search(r"(\d+)\s*[-–:]\s*(\d+)", value)
         if not m: return None
         a, b = m.group(1), m.group(2)
     else:
