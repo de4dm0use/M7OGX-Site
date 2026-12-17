@@ -274,7 +274,10 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        if "--email-replies-only" in sys.argv:
+            process_email_replies()
+        else:
+            main()
     except Exception as exc:
         print("Worker failed:", exc, file=sys.stderr)
         sys.exit(1)
