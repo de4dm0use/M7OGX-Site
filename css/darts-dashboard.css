@@ -168,3 +168,12 @@ footer{margin-top:25px;padding:20px 0 8px;border-top:1px solid #22334a;color:#78
 }
 @media(max-width:420px){.header{grid-template-columns:1fr auto}.hero-banner{padding:21px 16px}.hero-description{max-width:86%}.hero-meta{gap:5px}.hero-meta span{font-size:8px;padding:5px 7px}.match-tab{font-size:9px}.bettop{gap:7px}.match-card .badge{font-size:7px;padding:4px 6px}.panel{padding:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Google OAuth sign-in */
+.oauth-divider{display:flex;align-items:center;gap:12px;margin:15px 0;color:#8293aa;font-size:9px;font-weight:900;letter-spacing:.16em}
+.oauth-divider:before,.oauth-divider:after{content:"";height:1px;flex:1;background:#30435a}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:46px;border:1px solid #43546a;background:#f7f9fc;color:#202b3b;box-shadow:0 6px 16px #0002}
+.google-btn:hover:not(:disabled){background:#fff;border-color:#8596ab;filter:none}
+.google-btn svg{width:19px;height:19px;flex:none}
+.google-btn span{font-size:12px;font-weight:850}
+@media(max-width:760px){.oauth-divider{margin:12px 0}.google-btn{min-height:46px}}
