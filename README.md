@@ -39,26 +39,25 @@ GitHub Pages serves `index.html` directly. A push to `main` triggers the Pages d
 ## Player usernames
 Signed-in players can change their public leaderboard username from **Account & Codes**. Usernames must be 3–20 characters and use letters, numbers, underscores or hyphens. Names are unique regardless of letter case.
 
-## Optional two-way SMS result settlement
-The hourly settlement worker can send one SMS for each match that still has pending virtual bets after the automatic feed check. Reply to the SMS with:
-- `WIN CODE Player Name` — mark that player as the winner.
-- `LOSE CODE Player Name` — mark that player as the loser (the other selected player is treated as the winner).
-- `HELP` — receive the reply format again.
+## Hourly result checks and email replies
+The hourly GitHub Actions worker checks pending virtual bets against the Live2Sport results feed. If a match is still unresolved, it emails the administrator a question such as **“Did Player A beat Player B?”**.
 
-Each request has a one-use code that expires after seven days. Only the configured administrator phone number can reply, and the Supabase webhook verifies Twilio's request signature. Result replies settle virtual bets only.
+Reply to that email with just:
+- `WIN` — the first named player beat the second.
+- `LOSE` — the second named player beat the first.
 
-Configure these GitHub Actions repository secrets:
-- `SUPABASE_URL`: this project's Supabase URL
-- `SUPABASE_SERVICE_ROLE_KEY`: Supabase service-role key (server-side only)
-- `TWILIO_ACCOUNT_SID`
-- `TWILIO_AUTH_TOKEN`
-- `TWILIO_FROM_NUMBER`: Twilio number enabled for SMS, in E.164 format
-- `ADMIN_PHONE_NUMBER`: administrator's receiving phone number, in E.164 format
+The worker checks the inbox on its next hourly run and settles the pending virtual bets using the reply. Each match request has a one-use code in the email subject, so unrelated emails cannot settle a match. Automatic feed settlement still runs first.
 
-The existing `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_ID` secrets are also required for migrations and Edge Function deployment. After adding the SMS secrets, run **Actions → Deploy Supabase migrations → Run workflow** so the webhook secrets are copied securely to Supabase.
+### Email setup (iCloud Mail)
+This version uses iCloud Mail over SMTP and IMAP. It sends the question to the configured iCloud address and checks replies in that same inbox.
 
-In Twilio Console, set the phone number's **A message comes in** webhook to:
-`https://nvgnvpekbuecsrnqtnjm.supabase.co/functions/v1/sms-result-webhook`
-using **HTTP POST**.
+1. Make sure Apple Account two-factor authentication is enabled.
+2. Create an **app-specific password** from the Apple Account security settings. Do not use your normal Apple Account password.
+3. In GitHub, open **Settings → Secrets and variables → Actions** and add:
+   - `ICLOUD_EMAIL_ADDRESS`: the iCloud email address that will receive and reply to result requests
+   - `ICLOUD_APP_PASSWORD`: the app-specific password (store it only as a GitHub secret; never paste it into chat or commit it)
+4. Run **Actions → Hourly unattended darts settlement → Run workflow** to test it.
 
-Never commit or paste service-role keys or Twilio credentials into browser code or chat. SMS is optional; without the Twilio secrets the normal automatic settlement continues and SMS alerts are skipped.
+The existing `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` Actions secrets are also required. The worker runs hourly at 17 minutes past the hour (UTC). A reply is processed on the next scheduled run, so it may take up to about an hour to settle.
+
+Email is optional. Without the iCloud secrets, automatic feed settlement continues and email alerts/reply processing are skipped.
