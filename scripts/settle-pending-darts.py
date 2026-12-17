@@ -16,7 +16,7 @@ def request(url, method="GET", payload=None):
     headers = {"apikey": KEY, "Authorization": "Bearer " + KEY,
                "Accept": "application/json"}
     if body is not None:
-        headers["Content-Type"] = "application/json"}
+        headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=35) as res:
         raw = res.read()
