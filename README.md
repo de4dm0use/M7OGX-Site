@@ -40,25 +40,28 @@ GitHub Pages serves `index.html` directly. A push to `main` triggers the Pages d
 Signed-in players can change their public leaderboard username from **Account & Codes**. Usernames must be 3–20 characters and use letters, numbers, underscores or hyphens. Names are unique regardless of letter case.
 
 ## Hourly result checks and email replies
-The hourly GitHub Actions worker checks pending virtual bets against the Live2Sport results feed. If a match is still unresolved, it emails the administrator a question such as **“Did Player A beat Player B?”**.
 
-Reply to that email with just:
+The hourly GitHub Actions worker checks pending virtual bets against the Live2Sport results feed. Any unresolved matches are sent to the administrator through a Supabase Edge Function using Resend. Reply to the email with just:
 - `WIN` — the first named player beat the second.
 - `LOSE` — the second named player beat the first.
 
-A separate lightweight worker checks the inbox every 15 minutes and settles the pending virtual bets using the reply. Each match request has a one-use code in the email subject, so unrelated emails cannot settle a match. Automatic feed settlement still runs first.
+Resend inbound email forwards the reply to a second Supabase Edge Function. It checks the sender, the one-use match code in the subject and the first line of the reply before settling virtual bets. The Apps Script setup is no longer used.
 
-### Free Gmail result emails
+### Resend setup
 
-Email requests and WIN/LOSE replies use Google Apps Script, so no Gmail app password, paid email API or custom domain is needed. The script is in `google-apps-script/Code.gs`.
+1. Create a Resend account and create an API key.
+2. In Resend, open **Emails → Receiving** and copy your team's Resend inbound address (it ends in `.resend.app`). This is the address replies will be sent to.
+3. In Resend, create a webhook for the **email.received** event. Set its endpoint to:
+   `https://nvgnvpekbuecsrnqtnjm.supabase.co/functions/v1/receive-darts-result-email`
+4. Copy the webhook signing secret (`whsec_...`).
+5. In **Supabase → Edge Functions → Secrets**, add:
+   - `RESEND_API_KEY`: your Resend API key
+   - `RESEND_WEBHOOK_SECRET`: the Resend webhook signing secret
+   - `ADMIN_EMAIL`: the email address that should receive and reply to result requests
+   - `RESULT_EMAIL_FROM`: for initial testing, `Perez Darts <onboarding@resend.dev>`. Resend's test sender is restricted to your verified Resend account email. To send to another address, verify a sending domain and use an address on that domain.
+   - `RESULT_EMAIL_REPLY_TO`: the inbound address copied in step 2
+6. The Supabase workflow deploys both Edge Functions automatically when their files change. It also deploys the functions on the next push to `main`.
+7. The hourly result worker calls the sender function automatically. To test sooner, run **Actions → Hourly unattended darts settlement → Run workflow**.
+8. When the result email arrives, reply with `WIN` or `LOSE` as the first line. The webhook applies the result to the pending virtual bets.
 
-1. Open [Google Apps Script](https://script.google.com/) while signed into the Gmail account you want to use, create a project, and paste in the contents of `google-apps-script/Code.gs`.
-2. In **Project Settings → Script Properties**, add:
-   - `SUPABASE_URL`: your Supabase project URL
-   - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key (keep it private; never put it in GitHub or chat)
-   - `ADMIN_EMAIL`: the Gmail address that should receive and reply to result requests
-3. Select `setup` and click **Run**. Approve the Google permissions. This creates a trigger that checks every five minutes.
-4. Test by placing a virtual bet on an unresolved match. The Gmail account receives a message asking whether the first player beat the second.
-5. Reply to that email with `WIN` or `LOSE` as the first line. The next check applies the result and settles the virtual bets.
-
-The hourly GitHub Actions worker continues checking the sports feed automatically. Google Apps Script handles the email requests and replies separately. The database service-role key belongs only in Apps Script Script Properties; never share it.
+The existing GitHub Actions secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are still used by the hourly worker. Do not add your Resend API key or webhook secret to browser code, and never paste any secret into chat or commit it to GitHub.
