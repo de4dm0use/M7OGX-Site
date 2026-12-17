@@ -13,6 +13,20 @@ const json = (body: unknown, status = 200) =>
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
 
+async function recordOperation(supabase: ReturnType<typeof createClient>, status: "success" | "failed", message: string, reference: string) {
+  try {
+    const { error } = await supabase.rpc("record_darts_operation", {
+      p_event_type: "email",
+      p_status: status,
+      p_message: message.replace(/[\\r\\n\\t]/g, " ").slice(0, 500),
+      p_reference: reference.slice(0, 200),
+    });
+    if (error) console.error("Could not write email diagnostics:", error.message);
+  } catch (error) {
+    console.error("Could not write email diagnostics:", error);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -33,14 +47,15 @@ Deno.serve(async (req) => {
     !from && "RESULT_EMAIL_FROM",
     !adminEmail && "ADMIN_EMAIL",
   ].filter(Boolean);
+  const supabase = supabaseUrl && serviceKey ? createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }) : null;
   if (missing.length) {
     console.error("Email sender configuration missing:", missing.join(", "));
+    if (supabase) await recordOperation(supabase, "failed", "Email sender configuration missing: " + missing.join(", "), "Configuration");
     return json({ error: "Email sender configuration is incomplete.", missing }, 503);
   }
-
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  if (!supabase) return json({ error: "Email diagnostics could not connect to Supabase." }, 503);
   const { data: requests, error } = await supabase.rpc("claim_pending_sms_result_requests");
   if (error) {
     console.error("Could not claim pending result requests:", error.message);
@@ -58,16 +73,19 @@ Deno.serve(async (req) => {
     const token = String(item.decision_token || "");
     if (parts.length !== 2) {
       failed.push({ code, error: "Match name could not be split into two players." });
+      await recordOperation(supabase, "failed", "Match name could not be split into two players.", event);
       continue;
     }
     const first = parts[0].replace(/^.*[·:]\s*/, "").trim();
     const second = parts[1].trim();
     if (!first || !second) {
       failed.push({ code, error: "One or both player names are empty." });
+      await recordOperation(supabase, "failed", "One or both player names are empty.", event);
       continue;
     }
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) {
       failed.push({ code, error: "A secure decision token was not returned by the database." });
+      await recordOperation(supabase, "failed", "Secure decision token was missing or invalid.", event);
       continue;
     }
 
@@ -114,9 +132,11 @@ Deno.serve(async (req) => {
       const { error: markError } = await supabase.rpc("mark_sms_result_request_notified", { p_code: code });
       if (markError) throw new Error("Email accepted by Resend, but notification state could not be saved: " + markError.message);
       sent.push(code);
+      await recordOperation(supabase, "success", "Result email accepted and notification marked as sent.", event);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       console.error("Could not send result email for request", code, message);
+      await recordOperation(supabase, "failed", "Result email failed: " + message, event);
       failed.push({ code, error: message });
     }
   }
