@@ -87,8 +87,21 @@ $('place').onclick=async()=>{try{if(!currentUser)throw new Error('Log in first t
  function firstLegFinished(m){if(!m||m._status!=='live')return false;const score=m.score||{};const period=[score.live_period,score.live_detail].filter(v=>v!=null).map(v=>typeof v==='object'?JSON.stringify(v):String(v)).join(' ');if(/(?:\b(?:2nd|second|[2-9](?:st|nd|rd|th)?)\s*leg\b|\bleg\s*(?:2|[2-9])\b)/i.test(period))return true;const live=scorePair(score.live);return !!(live&&(live[0]>0||live[1]>0))}
  function matchEvent(x){const home=x.home_team||x.homeTeam||'TBC',away=x.away_team||x.awayTeam||'TBC';return (x.league||'Darts')+' · '+home+' vs '+away}
  
+function matchCategory(x){
+const values=[x.tournament_name,x.tournamentName,x.competition_name,x.competitionName,x.event_name,x.eventName,x.tournament,x.competition,x.series,x.category,x.league,x.event?.name,x.competition?.name,x.tournament?.name];
+for(const value of values){if(typeof value!=='string'||!value.trim())continue;const v=value.trim();if(/^darts?$/i.test(v)||/^unknown$/i.test(v))continue;
+if(/\bmodus\b/i.test(v)&&/super\s*series/i.test(v))return 'Modus Super Series';
+if(/\bpdc\b/i.test(v)&&/(world championship|worlds?)/i.test(v))return 'PDC World Championship';
+return v;
+}
+const text=[x.event,x.match_name,x.name].filter(v=>typeof v==='string').join(' ');
+if(/\bmodus\b/i.test(text)&&/super\s*series/i.test(text))return 'Modus Super Series';
+if(/\bpdc\b/i.test(text)&&/(world championship|worlds?)/i.test(text))return 'PDC World Championship';
+return 'Darts';
+}
 function fixtureCard(x){
 const home=x.home_team||x.homeTeam||'TBC',away=x.away_team||x.awayTeam||'TBC';
+const category=matchCategory(x);
 const status=x.status||'scheduled',statusClass=status==='live'?'is-live':status==='finished'?'is-finished':'is-upcoming';
 const score=x.score||{},closedAfterFirstLeg=firstLegFinished(x);
 const scoreLine=score.live!=null?'LIVE · '+scoreText(score.live):score.final!=null?'FINAL · '+scoreText(score.final):'';
@@ -106,7 +119,7 @@ return '<article class="bet match-card '+statusClass+'"><div class="bettop"><str
 function renderMatchBrowser(){
 const matches=allDartsMatches.filter(m=>matchView==='live'?m._status==='live':matchView==='upcoming'?['prematch','scheduled','upcoming'].includes(m._status):m._status==='finished');
 const q=$('matchSearch').value.trim().toLowerCase();
-const filtered=matches.filter(m=>[m.home_team,m.homeTeam,m.away_team,m.awayTeam,m.league].join(' ').toLowerCase().includes(q));
+const filtered=matches.filter(m=>[m.home_team,m.homeTeam,m.away_team,m.awayTeam,matchCategory(m),m.league].join(' ').toLowerCase().includes(q));
 const pageSize=window.matchMedia('(max-width:760px)').matches?5:8,pages=Math.max(1,Math.ceil(filtered.length/pageSize));
 matchPage=Math.min(matchPage,pages-1);
 const pageItems=filtered.slice(matchPage*pageSize,(matchPage+1)*pageSize);
