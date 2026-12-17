@@ -29,12 +29,12 @@ Deno.serve(async (req) => {
   const failed: Array<{ code: string; error: string }> = [];
   for (const item of (Array.isArray(requests) ? requests : [])) {
     const event = String(item.match_event || "");
-    const parts = event.split(/\\s+vs\\s+/i);
+    const parts = event.split(/\s+vs\s+/i);
     if (parts.length !== 2) {
       failed.push({ code: item.request_code, error: "Match name could not be split into two players." });
       continue;
     }
-    const first = parts[0].replace(/^.*[·:]\\s*/, "").trim();
+    const first = parts[0].replace(/^.*[·:]\s*/, "").trim();
     const second = parts[1].trim();
     const code = String(item.request_code || "").toUpperCase();
     const token = String(item.decision_token || "");
@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
       failed.push({ code, error: "A secure decision token was not returned by the database." });
       continue;
     }
-    const base = supabaseUrl.replace(/\\/$/, "") + "/functions/v1/result-decision";
+    const base = supabaseUrl.replace(/\/$/, "") + "/functions/v1/result-decision";
     const winUrl = base + "?token=" + encodeURIComponent(token) + "&result=WIN";
     const loseUrl = base + "?token=" + encodeURIComponent(token) + "&result=LOSE";
     const subject = "Perez Darts: result needed – " + event;
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       "This settles virtual bets only; no real money is involved.",
       "",
       "Match: " + event
-    ].join("\\n");
+    ].join("\n");
     const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#0c1017;color:#f3f6fa;font-family:Arial,sans-serif">
       <div style="max-width:520px;margin:auto;padding:24px;background:#151c27;border:1px solid #2b394c;border-radius:16px">
       <h2 style="margin-top:0">Perez Darts – result needed</h2>
