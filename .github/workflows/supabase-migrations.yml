@@ -31,3 +31,9 @@ jobs:
           test -n "$SUPABASE_DB_PASSWORD"
           test -n "$SUPABASE_PROJECT_ID"
           supabase db push --remote="$SUPABASE_PROJECT_ID" --yes
+      - name: Deploy Resend result email functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy send-darts-result-email --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
+          supabase functions deploy receive-darts-result-email --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
