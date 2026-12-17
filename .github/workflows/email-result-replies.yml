@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: darts-email-replies
+  group: darts-result-settlement
   cancel-in-progress: false
 
 jobs:
