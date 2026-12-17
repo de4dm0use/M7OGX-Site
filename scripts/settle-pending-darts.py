@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Hourly unattended darts result settlement. Uses GitHub Actions secrets only."""
+import base64
 import json
 import os
 import sys
@@ -44,6 +45,55 @@ def event_name(m):
     home = m.get("home_team") or m.get("homeTeam") or "TBC"
     away = m.get("away_team") or m.get("awayTeam") or "TBC"
     return (m.get("league") or "Darts") + " · " + home + " vs " + away
+
+
+def send_twilio_sms(message):
+    sid = os.environ["TWILIO_ACCOUNT_SID"]
+    token = os.environ["TWILIO_AUTH_TOKEN"]
+    sender = os.environ["TWILIO_FROM_NUMBER"]
+    recipient = os.environ["ADMIN_PHONE_NUMBER"]
+    url = f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
+    body = urllib.parse.urlencode({
+        "From": sender, "To": recipient, "Body": message
+    }).encode()
+    auth = base64.b64encode(f"{sid}:{token}".encode()).decode()
+    req = urllib.request.Request(url, data=body, headers={
+        "Authorization": "Basic " + auth,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json",
+    }, method="POST")
+    with urllib.request.urlopen(req, timeout=25) as response:
+        payload = json.loads(response.read() or b"{}")
+        if response.status not in (200, 201) or not payload.get("sid"):
+            raise RuntimeError("Twilio did not confirm the SMS.")
+        return payload["sid"]
+
+def notify_admin_pending_matches():
+    required = ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN",
+                "TWILIO_FROM_NUMBER", "ADMIN_PHONE_NUMBER")
+    if not all(os.environ.get(name) for name in required):
+        print("SMS alerts skipped: Twilio GitHub Actions secrets are not configured.")
+        return
+    requests = request(BASE + "/rest/v1/rpc/claim_pending_sms_result_requests",
+                       "POST", {})
+    for item in requests if isinstance(requests, list) else []:
+        code = item["request_code"]
+        event = item["match_event"]
+        selections = item.get("player_selections") or []
+        names = ", ".join(selections)
+        if len(selections) >= 2:
+            instructions = f"Reply WIN {code} <winner name> or LOSE {code} <loser name>."
+        else:
+            instructions = f"Reply WIN {code} <winner name>."
+        message = (f"Perez Darts result needed: {event}. Selections: {names}. "
+                   f"{instructions} Reply HELP for format.")
+        try:
+            sid = send_twilio_sms(message)
+            request(BASE + "/rest/v1/rpc/mark_sms_result_request_notified",
+                    "POST", {"p_code": code})
+            print(f"SMS result request sent for {event} (Twilio {sid}).")
+        except Exception as exc:
+            print(f"Could not send SMS result request for {event}: {exc}")
 
 def main():
     query = urllib.parse.urlencode({"status": "eq.Pending", "select": "event"})
@@ -92,6 +142,10 @@ def main():
         except Exception as exc:
             print("Settlement failed for", event, ":", exc)
     print(f"Checked {len(events)} pending match names across {len(dates)} dates; settled {settled} bets.")
+    try:
+        notify_admin_pending_matches()
+    except Exception as exc:
+        print("SMS notification sweep failed:", exc, file=sys.stderr)
 
 if __name__ == "__main__":
     try:
