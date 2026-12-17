@@ -59,6 +59,7 @@ Deno.serve(async (req) => {
   const { data: requests, error } = await supabase.rpc("claim_pending_sms_result_requests");
   if (error) {
     console.error("Could not claim pending result requests:", error.message);
+    await recordOperation(supabase, "failed", "Could not claim pending result requests: " + error.message, "Email queue");
     return json({ error: "Could not load pending result requests: " + error.message }, 500);
   }
 
