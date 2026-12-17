@@ -37,4 +37,4 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
         run: |
           supabase functions deploy send-darts-result-email --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
-          supabase functions deploy receive-darts-result-email --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
+          supabase functions deploy result-decision --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
