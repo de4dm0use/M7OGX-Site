@@ -66,14 +66,15 @@ def main():
         except Exception as exc:
             print("Feed unavailable for", day.isoformat(), ":", exc)
 
+    pending_keys = {e.casefold() for e in events}
     by_event = {}
     for m in matches:
         if str(m.get("status", "")).lower() != "finished":
             continue
         event = event_name(m)
-        if event.casefold() in {e.casefold() for e in events}:
+        if event.casefold() in pending_keys:
             score = m.get("score") or {}
-            pair = score_pair(score.get("final", score.get("live")))
+            pair = score_pair(score.get("final") or score.get("live"))
             if pair and pair[0] != pair[1]:
                 by_event[event.casefold()] = (event, m, pair)
 
