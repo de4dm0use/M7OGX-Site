@@ -46,7 +46,7 @@ Reply to that email with just:
 - `WIN` — the first named player beat the second.
 - `LOSE` — the second named player beat the first.
 
-The worker checks the inbox on its next hourly run and settles the pending virtual bets using the reply. Each match request has a one-use code in the email subject, so unrelated emails cannot settle a match. Automatic feed settlement still runs first.
+A separate lightweight worker checks the inbox every 15 minutes and settles the pending virtual bets using the reply. Each match request has a one-use code in the email subject, so unrelated emails cannot settle a match. Automatic feed settlement still runs first.
 
 ### Email setup (iCloud Mail)
 This version uses iCloud Mail over SMTP and IMAP. It sends the question to the configured iCloud address and checks replies in that same inbox.
