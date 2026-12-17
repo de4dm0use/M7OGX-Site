@@ -29,6 +29,12 @@ begin
   on conflict (user_id, event) do update
     set status = 'Pending', created_at = now();
 
+  -- Refresh any existing open admin email request so this explicit click always triggers a fresh email.
+  update public.admin_sms_result_requests
+  set code = upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
+      decision_token = gen_random_uuid(), notified_at = null
+  where event = v_event and status = 'Pending';
+
   return jsonb_build_object('success', true, 'event', v_event);
 end;
 $$;
