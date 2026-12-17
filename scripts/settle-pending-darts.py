@@ -77,7 +77,7 @@ def main():
     print(f"Found {len(events)} pending event names.", flush=True)
 
     # Live2Sport asks clients to poll no faster than once every five seconds.
-    dates = [date.today() - timedelta(days=i) for i in range(15)]
+    dates = [date.today() - timedelta(days=i) for i in range(30)]
     by_event = {}
     feed_successes = 0
     for index, day in enumerate(dates):
