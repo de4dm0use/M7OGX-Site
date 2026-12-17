@@ -48,16 +48,17 @@ Reply to that email with just:
 
 A separate lightweight worker checks the inbox every 15 minutes and settles the pending virtual bets using the reply. Each match request has a one-use code in the email subject, so unrelated emails cannot settle a match. Automatic feed settlement still runs first.
 
-### Email setup (iCloud Mail)
-This version uses iCloud Mail over SMTP and IMAP. It sends the question to the configured iCloud address and checks replies in that same inbox.
+### Free Gmail result emails
 
-1. Make sure Apple Account two-factor authentication is enabled.
-2. Create an **app-specific password** from the Apple Account security settings. Do not use your normal Apple Account password.
-3. In GitHub, open **Settings → Secrets and variables → Actions** and add:
-   - `ICLOUD_EMAIL_ADDRESS`: the iCloud email address that will receive and reply to result requests
-   - `ICLOUD_APP_PASSWORD`: the app-specific password (store it only as a GitHub secret; never paste it into chat or commit it)
-4. Run **Actions → Hourly unattended darts settlement → Run workflow** to test it.
+Email requests and WIN/LOSE replies use Google Apps Script, so no Gmail app password, paid email API or custom domain is needed. The script is in `google-apps-script/Code.gs`.
 
-The existing `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` Actions secrets are also required. The worker runs hourly at 17 minutes past the hour (UTC). A reply is processed on the next scheduled run, so it may take up to about an hour to settle.
+1. Open [Google Apps Script](https://script.google.com/) while signed into the Gmail account you want to use, create a project, and paste in the contents of `google-apps-script/Code.gs`.
+2. In **Project Settings → Script Properties**, add:
+   - `SUPABASE_URL`: your Supabase project URL
+   - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key (keep it private; never put it in GitHub or chat)
+   - `ADMIN_EMAIL`: the Gmail address that should receive and reply to result requests
+3. Select `setup` and click **Run**. Approve the Google permissions. This creates a trigger that checks every five minutes.
+4. Test by placing a virtual bet on an unresolved match. The Gmail account receives a message asking whether the first player beat the second.
+5. Reply to that email with `WIN` or `LOSE` as the first line. The next check applies the result and settles the virtual bets.
 
-Email is optional. Without the iCloud secrets, automatic feed settlement continues and email alerts/reply processing are skipped.
+The hourly GitHub Actions worker continues checking the sports feed automatically. Google Apps Script handles the email requests and replies separately. The database service-role key belongs only in Apps Script Script Properties; never share it.
