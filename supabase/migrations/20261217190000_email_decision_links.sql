@@ -82,7 +82,7 @@ begin
     raise exception 'This result link is invalid, expired or already used.';
   end if;
 
-  v_parts := regexp_split_to_array(v_request.event, '\\s+vs\\s+', 'i');
+  v_parts := regexp_split_to_array(v_request.event, '\s+vs\s+', 'i');
   if array_length(v_parts, 1) <> 2 then
     raise exception 'Could not identify the two players from the match name.';
   end if;
