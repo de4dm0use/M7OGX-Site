@@ -426,3 +426,26 @@ footer{margin-top:25px;padding:20px 0 8px;border-top:1px solid #22334a;color:#78
  body.is-mobile button,body.is-mobile a,.board{touch-action:manipulation}
  body.is-mobile .pick:hover,body.is-mobile .match-card:hover{transform:none}
 }
+
+
+/* Dedicated virtual betting page and compact mobile navigation */
+body[data-active-tab="betting"] #betSlipPanel{display:block;width:100%;max-width:720px;margin:0 auto 20px}
+body[data-active-tab="betting"] #matchCentre{display:none}
+#menuToggle{display:none}
+@media(max-width:760px), (pointer:coarse) and (max-width:1024px){
+ body.is-mobile #menuToggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 12px;grid-column:2;grid-row:1;font-size:13px}
+ body.is-mobile #menuToggle>span:first-child{font-size:22px;line-height:1}
+ body.is-mobile .app-navigation{position:fixed;z-index:1200;top:calc(66px + env(safe-area-inset-top));left:10px;right:10px;display:none}
+ body.is-mobile .app-navigation.is-open{display:block}
+ body.is-mobile .app-tabs{position:static;display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;max-width:none;margin:0;padding:10px;border:1px solid #40536b;border-radius:16px;background:rgba(9,17,27,.98);box-shadow:0 18px 48px #000b;overflow:visible;backdrop-filter:blur(18px)}
+ body.is-mobile .app-tab{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:48px;padding:12px;border:1px solid #2b3d53;border-radius:11px;font-size:12px;white-space:normal;text-align:left}
+ body.is-mobile .app-tab.active{border-color:#a8f06a}
+ body.is-mobile #betSlipPanel{width:100%;max-width:none;margin:0 0 16px}
+ body.is-mobile[data-active-tab="betting"] #betSlipPanel{display:block}
+ body.is-mobile[data-active-tab="betting"] .grid{display:block}
+ body.is-mobile[data-active-tab="betting"] .grid>main,body.is-mobile[data-active-tab="betting"] .grid>aside{display:contents}
+ body.is-mobile[data-active-tab="betting"] #matchCentre{display:none}
+ body.is-mobile .header{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+ body.is-mobile #accountPanelToggle,body.is-mobile #adminPanelToggle{grid-column:1;grid-row:2;justify-self:start}
+ body.is-mobile .balance{grid-column:1/-1;grid-row:3}
+}
