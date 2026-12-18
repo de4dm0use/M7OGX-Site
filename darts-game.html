@@ -166,7 +166,8 @@ $('leaveOnline').onclick=async()=>{if(onlineChannel)await onlineSb.removeChannel
 onlineSb.auth.getSession().then(({data})=>{onlineUser=data.session?.user||null;setOnlineAuthUI();});
 onlineSb.auth.onAuthStateChange((_event,session)=>{onlineUser=session?.user||null;setOnlineAuthUI();});
 setInterval(()=>{if(onlineRoom)refreshOnlineRoom()},7000);
-\ndrawBoard();updateComputerMode();show();
+
+drawBoard();updateComputerMode();show();
 })();
 </script>
 <script>function initGameDeviceMode(){const q=window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)');const apply=()=>{document.body.classList.toggle('is-mobile',q.matches);document.body.dataset.device=q.matches?'mobile':'desktop'};apply();if(q.addEventListener)q.addEventListener('change',apply);else if(q.addListener)q.addListener(apply);window.addEventListener('orientationchange',apply)}initGameDeviceMode();</script></body></html>
