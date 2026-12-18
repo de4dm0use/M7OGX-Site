@@ -125,11 +125,13 @@ function matchCategory(x){
 const values=[x.tournament_name,x.tournamentName,x.competition_name,x.competitionName,x.event_name,x.eventName,x.tournament,x.competition,x.series,x.category,x.league,x.event?.name,x.competition?.name,x.tournament?.name];
 for(const value of values){if(typeof value!=='string'||!value.trim())continue;const v=value.trim();if(/^darts?$/i.test(v)||/^unknown$/i.test(v))continue;
 if(/\bmodus\b/i.test(v)&&/super\s*series/i.test(v))return 'Modus Super Series';
+if(/\bpc\s*worlds?\b/i.test(v)||/\bpdc\b/i.test(v)&&/worlds?/i.test(v))return 'PC Worlds';
 if(/\bpdc\b/i.test(v)&&/(world championship|worlds?)/i.test(v))return 'PDC World Championship';
 return v;
 }
 const text=[x.event,x.match_name,x.name].filter(v=>typeof v==='string').join(' ');
 if(/\bmodus\b/i.test(text)&&/super\s*series/i.test(text))return 'Modus Super Series';
+if(/\bpc\s*worlds?\b/i.test(text)||/\bpdc\b/i.test(text)&&/worlds?/i.test(text))return 'PC Worlds';
 if(/\bpdc\b/i.test(text)&&/(world championship|worlds?)/i.test(text))return 'PDC World Championship';
 return 'Darts';
 }
