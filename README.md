@@ -13,7 +13,7 @@ The £10 starting balance is fictional and has no monetary value. The site does 
 - Manual settlement for entertainment/testing only
 - Redeem codes for virtual credits or balance resets
 - Live darts fixtures and scores from the Live2Sport public API, when available
-- Responsive mobile-friendly layout
+- Responsive dashboard with fixed mobile quick navigation\n- Community activity feed that combines repeat picks and totals virtual points\n- All-time, weekly and monthly community rankings\n- Personal prediction history, accuracy, achievements and weekly challenges\n- Private online 301/501 multiplayer rooms with real-time score synchronisation\n- Local two-player and computer-practice darts modes
 
 ## Live data and odds
 The page requests darts fixtures from Live2Sport's public API. The feed may return no live matches when none are being played, and it may not provide odds for every match. The simulator must show that honestly rather than inventing scores or prices. Any preloaded example prices are reference snapshots, not live bookmaker prices.
