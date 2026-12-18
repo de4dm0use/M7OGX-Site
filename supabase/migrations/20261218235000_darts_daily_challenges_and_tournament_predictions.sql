@@ -138,7 +138,7 @@ declare
   v_total_points bigint;
 begin
   if v_user_id is null then raise exception 'Log in to claim daily challenge points.'; end if;
-  if p_challenge_key not in ('daily_pick_one','daily_pick_three','daily_tournament_pick') then
+  if p_challenge_key is null or p_challenge_key not in ('daily_pick_one','daily_pick_three','daily_tournament_pick') then
     raise exception 'Unknown daily challenge.';
   end if;
 
@@ -330,6 +330,7 @@ begin
      or p_match_date is null
      or coalesce(length(trim(p_player_one)),0) not between 1 and 100
      or coalesce(length(trim(p_player_two)),0) not between 1 and 100
+     or coalesce(length(trim(p_winner)),0) not between 1 and 100
      or lower(trim(p_player_one)) = lower(trim(p_player_two))
      or lower(trim(p_winner)) not in (lower(trim(p_player_one)),lower(trim(p_player_two))) then
     raise exception 'The confirmed match result does not match the fixture.';
