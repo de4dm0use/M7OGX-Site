@@ -85,11 +85,12 @@ const tabList=document.querySelector('.app-tabs');
 if(tabList)tabList.addEventListener('keydown',event=>{
 if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
 event.preventDefault();
-const current=tabButtons.findIndex(button=>button.getAttribute('aria-selected')==='true');
+const navButtons=Array.from(tabList.querySelectorAll('[data-app-tab]'));
+const current=navButtons.findIndex(button=>button.getAttribute('aria-selected')==='true');
 const direction=event.key==='ArrowRight'?1:-1;
-const next=(current+direction+tabButtons.length)%tabButtons.length;
-setAppTab(tabButtons[next].dataset.appTab);
-tabButtons[next].focus();
+const next=(current+direction+navButtons.length)%navButtons.length;
+setAppTab(navButtons[next].dataset.appTab);
+navButtons[next].focus();
 });
 setAppTab('overview');
 }
