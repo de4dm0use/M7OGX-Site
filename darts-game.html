@@ -6,6 +6,31 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1018;--panel:#151e2a;--line:#2b3b50;--muted:#9eafc2;--text:#f4f7fb;--green:#45d69a;--gold:#f1c96b;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#263b50 0,#0b1018 60%);font:15px/1.5 system-ui,sans-serif;color:var(--text)}button,input{font:inherit}.wrap{max-width:1100px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 18px}.brand{font-size:22px;font-weight:950;letter-spacing:.05em}.brand span{color:var(--green)}a{color:#a7f0d1}.panel{background:linear-gradient(145deg,#182331,#121a25);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 12px 30px #0002}.muted{color:var(--muted)}.small{font-size:12px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:14px;align-items:start}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}.player{border:1px solid var(--line);background:#0e1722;border-radius:13px;padding:13px;min-width:0}.player.active{border:2px solid var(--green);box-shadow:0 0 0 3px #45d69a18}.player input{width:100%;min-width:0;background:#172434;border:1px solid #35465b;color:var(--text);border-radius:8px;padding:7px 9px;font-weight:800}.score{font-size:48px;line-height:1.15;font-weight:950;font-variant-numeric:tabular-nums;margin:7px 0;color:var(--green)}.player .meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:12px}.turn{color:var(--gold);font-weight:900;font-size:12px;letter-spacing:.08em}.boardwrap{max-width:620px;margin:auto;position:relative}.board{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair;filter:drop-shadow(0 12px 18px #0008)}.board:focus{outline:2px solid var(--green);outline-offset:4px;border-radius:50%}.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:850;background:var(--green);color:#08251b;cursor:pointer}.btn.secondary{background:#1c2a3b;border:1px solid #3a4d64;color:var(--text)}.btn:disabled{opacity:.4;cursor:not-allowed}.turnline{font-size:19px;font-weight:900;margin:0 0 5px}.visit{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #29394b}.visit:last-child{border-bottom:0}.history{max-height:300px;overflow:auto}.notice{padding:10px 12px;background:#0d1722;border:1px solid var(--line);border-radius:10px;margin:10px 0}.winner{color:var(--green);font-weight:950}.mode{background:#0e1722;color:var(--text);border:1px solid #35465b;border-radius:8px;padding:9px}@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding:10px}.score{font-size:40px}.panel{padding:13px}}
+
+@media(max-width:760px), (pointer:coarse) and (max-width:1024px){
+ body.is-mobile .wrap{width:100%;padding:10px}
+ body.is-mobile .top{align-items:flex-start;flex-direction:column;gap:8px}
+ body.is-mobile .top a{display:inline-flex;align-items:center;min-height:42px}
+ body.is-mobile .panel{padding:12px;border-radius:14px}
+ body.is-mobile .layout{grid-template-columns:minmax(0,1fr);gap:10px}
+ body.is-mobile .players{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ body.is-mobile .player{padding:10px}
+ body.is-mobile .player input{width:100%;min-width:0;font-size:16px;min-height:42px}
+ body.is-mobile .score{font-size:clamp(30px,9vw,42px)}
+ body.is-mobile .player .meta{flex-direction:column;gap:2px;font-size:10px}
+ body.is-mobile .boardwrap{width:min(100%,520px)}
+ body.is-mobile .board{width:100%;height:auto;touch-action:manipulation}
+ body.is-mobile .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ body.is-mobile .controls>*{min-width:0}
+ body.is-mobile .controls .btn{min-height:44px;padding:10px 8px}
+ body.is-mobile .mode{width:100%;min-height:44px}
+ body.is-mobile .turnline{font-size:17px}
+ body.is-mobile .history{max-height:220px}
+}
+@media(max-width:380px){
+ body.is-mobile .players{grid-template-columns:minmax(0,1fr)}
+ body.is-mobile .player .meta{flex-direction:row}
+}
 </style>
 </head>
 <body><main class="wrap">
@@ -105,4 +130,4 @@ $('name0').addEventListener('input',show);$('name1').addEventListener('input',sh
 drawBoard();updateComputerMode();show();
 })();
 </script>
-</body></html>
+<script>function initGameDeviceMode(){const q=window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)');const apply=()=>{document.body.classList.toggle('is-mobile',q.matches);document.body.dataset.device=q.matches?'mobile':'desktop'};apply();if(q.addEventListener)q.addEventListener('change',apply);else if(q.addListener)q.addListener(apply);window.addEventListener('orientationchange',apply)}initGameDeviceMode();</script></body></html>
