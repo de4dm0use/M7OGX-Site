@@ -30,7 +30,7 @@ begin
     'legs',jsonb_build_array(0,0),'player',0,'darts',0,'visit','[]'::jsonb,'history','[]'::jsonb,
     'finished',false,'turn_user_id',auth.uid());
   loop
-    v_code := upper(substr(replace(gen_random_uuid()::text,'-',''),1,6));
+    v_code := upper(substr(encode(gen_random_bytes(6),'hex'),1,6));
     begin
       insert into public.darts_online_games(room_code,host_id,status,game_state)
       values(v_code,auth.uid(),'waiting',v_state) returning id into v_id;
