@@ -1,0 +1,71 @@
+/* Keyboard, touch and quick-score controls for the darts game */
+.online-password-wrap {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-width: 0;
+}
+.online-password-wrap input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #354b61;
+  border-radius: 9px;
+  background: #0e1722;
+  color: var(--text);
+}
+.online-password-wrap button { min-width: 64px; min-height: 44px; }
+.manual-hit-entry {
+  margin: 16px auto 0;
+  max-width: 520px;
+  padding: 13px;
+  border: 1px solid #344a61;
+  border-radius: 12px;
+  background: #0d1723;
+}
+.manual-hit-entry label {
+  display: block;
+  margin-bottom: 7px;
+  color: #b4c5d9;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.manual-hit-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.manual-hit-controls input {
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #40536a;
+  border-radius: 9px;
+  background: #172638;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.manual-hit-controls button { min-height: 46px; }
+.manual-hit-entry p { margin: 8px 0 0; line-height: 1.45; }
+:where(button, input, select, a):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+button:disabled { cursor: not-allowed; }
+.online-status { line-height: 1.5; }
+@media (max-width: 600px) {
+  .manual-hit-entry { padding: 11px; }
+  .manual-hit-controls { grid-template-columns: minmax(0, 1fr); }
+  .manual-hit-controls button { width: 100%; }
+  .online-password-wrap button { min-width: 60px; }
+  .online-controls input { min-height: 46px; font-size: 16px; }
+  .controls .btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
